@@ -176,12 +176,37 @@ details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;alig
 @keyframes stamp{0%{transform:rotate(-12deg) scale(2.4);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:.85}}
 @keyframes popin{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.hero .cld{animation:drift 46s linear infinite}.hero .c2{animation-duration:64s;animation-delay:-30s}
+.hero .bird{animation:drift 30s linear infinite;animation-delay:-12s}
+.hero .trn{animation:chug 6s ease-in-out infinite alternate}
+.hero .hpin{animation:bob2 1.8s ease-in-out infinite}.hero .p2{animation-delay:-.6s}.hero .p3{animation-delay:-1.2s}
+.hero .hbub{animation:popin .5s ease .6s both;transform-box:fill-box;transform-origin:0 50%}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(640px)}}
+@keyframes chug{to{transform:translateX(-40px)}}
+.pup .pb{animation:bob2 2.2s ease-in-out infinite}
+.pup .pt{animation:wag .45s ease-in-out infinite alternate;transform-origin:84px 96px}
+.pup .el{animation:earl 2.4s ease-in-out infinite;transform-origin:38px 24px}
+.pup .er{animation:earr 2.4s ease-in-out infinite;transform-origin:82px 24px}
+.pup.hop .pb{animation:hop .45s ease 2}
+@keyframes wag{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+@keyframes earl{50%{transform:rotate(7deg)}}
+@keyframes earr{50%{transform:rotate(-7deg)}}
+@keyframes hop{50%{transform:translateY(-16px)}}
+#buddy{position:fixed;right:6px;bottom:6px;z-index:12;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
+#buddy[hidden]{display:none}
+#buddy .pup{width:78px;height:78px;flex:none;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}
+#bub{pointer-events:auto;max-width:min(250px,64vw);background:#fff;color:var(--ink);border:3px solid var(--teal);border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:15px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.2);margin-bottom:44px;opacity:0;visibility:hidden;transform:translateY(8px) scale(.92);transform-origin:100% 100%;transition:opacity .25s,transform .25s,visibility 0s .25s}
+#bub.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
+#bub b{color:var(--teal)}
+main{padding-bottom:110px}
+#toast{bottom:92px}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.cf{display:none}}
 .vh{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
 label.b{display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer}
 label.b svg{width:22px;height:22px}
 label.b.off{opacity:.45;pointer-events:none}
 .lbl{display:block;font-weight:500;margin:14px 0 6px}
+.leaflet-container{z-index:0}
 .modal{position:fixed;inset:0;background:rgba(8,30,28,.62);display:grid;place-items:center;z-index:15;padding:14px}
 .sheet{position:relative;background:var(--panel);color:var(--ink);border-radius:24px;max-width:440px;width:100%;padding:18px 18px 16px;max-height:94vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.4);animation:popin .35s cubic-bezier(.2,1.3,.4,1)}
 .sheet h2{margin:4px 0 8px;text-align:center}
@@ -227,9 +252,11 @@ label.b.off{opacity:.45;pointer-events:none}
 </header>
 <main>
 <section id="v-start">
-  <div class="hero"><svg viewBox="0 0 600 230" role="img" aria-label="大福里街景插畫：老街屋、廟宇、公園大樹與鐵道綠園道">
-<rect width="600" height="230" fill="#0e4f4c"/>
+  <div class="hero"><svg viewBox="0 0 600 300" role="img" aria-label="大福里街景插畫：小狗豆豆和偵探小福走在老街屋、廟宇、公園大樹與鐵道旁">
+<rect width="600" height="300" fill="#0e4f4c"/>
 <circle cx="528" cy="50" r="24" fill="#f6b93b"/><circle cx="528" cy="50" r="36" fill="#f6b93b" opacity=".18"/>
+<g class="cld c1" fill="#fff" opacity=".85"><path d="M60 44a14 14 0 0126-6 11 11 0 0118 9H60z"/></g><g class="cld c2" fill="#fff" opacity=".6"><path d="M240 30a12 12 0 0122-5 9 9 0 0115 7h-37z"/></g>
+<g class="bird" fill="none" stroke="#f3e2c3" stroke-width="2.5" stroke-linecap="round"><path d="M400 40q5-5 10 0q5-5 10 0"/><path d="M426 30q4-4 8 0q4-4 8 0"/></g>
 <g fill="#13625e"><rect x="0" y="78" width="70" height="120"/><rect x="300" y="60" width="44" height="140"/><rect x="420" y="88" width="64" height="110"/><rect x="488" y="104" width="112" height="96"/></g>
 <g><rect x="12" y="112" width="100" height="86" fill="#f3e2c3"/><rect x="8" y="104" width="108" height="10" fill="#d9482b"/>
 <path d="M26 146v-14a9 9 0 0118 0v14zM56 146v-14a9 9 0 0118 0v14zM86 146v-14a9 9 0 0118 0v14z" fill="#0e4f4c"/>
@@ -241,12 +268,36 @@ label.b.off{opacity:.45;pointer-events:none}
 <path d="M176 102q10-14 20-20h38q10 6 20 20z" fill="#9b2a18"/><circle cx="215" cy="80" r="6" fill="#f6b93b"/></g>
 <g><rect x="356" y="140" width="8" height="58" fill="#5a3a20"/><circle cx="346" cy="126" r="24" fill="#3f8f4f"/><circle cx="374" cy="120" r="22" fill="#4fa860"/><circle cx="360" cy="104" r="20" fill="#5bb86c"/>
 <rect x="382" y="178" width="30" height="5" fill="#f3e2c3"/><rect x="384" y="183" width="3" height="14" fill="#f3e2c3"/><rect x="407" y="183" width="3" height="14" fill="#f3e2c3"/></g>
-<g><rect x="430" y="150" width="140" height="30" rx="8" fill="#f3e2c3"/><rect x="440" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="470" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="500" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="530" y="156" width="30" height="14" rx="2" fill="#0e4f4c"/><rect x="430" y="172" width="140" height="4" fill="#d9482b"/><circle cx="455" cy="182" r="5" fill="#17302e"/><circle cx="545" cy="182" r="5" fill="#17302e"/></g>
-<rect y="196" width="600" height="34" fill="#0a3f3c"/><rect x="424" y="188" width="176" height="5" fill="#6f7d79"/>
+<g class="trn"><rect x="430" y="150" width="140" height="30" rx="8" fill="#f3e2c3"/><rect x="440" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="470" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="500" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="530" y="156" width="30" height="14" rx="2" fill="#0e4f4c"/><rect x="430" y="172" width="140" height="4" fill="#d9482b"/><circle cx="455" cy="182" r="5" fill="#17302e"/><circle cx="545" cy="182" r="5" fill="#17302e"/></g>
+<rect y="196" width="600" height="104" fill="#0a3f3c"/><g fill="#f3e2c3" opacity=".25"><rect x="20" y="284" width="560" height="4" rx="2"/></g><rect x="424" y="188" width="176" height="5" fill="#6f7d79"/>
 <path d="M30 214C120 200 180 226 260 212S420 196 560 214" fill="none" stroke="#f6b93b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
-<g><path d="M110 206a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="120" cy="206" r="4" fill="#fff"/></g>
-<g><path d="M300 200a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#f6b93b"/><circle cx="310" cy="200" r="4" fill="#0e4f4c"/></g>
-<g><path d="M470 204a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="480" cy="204" r="4" fill="#fff"/></g>
+<g class="hpin"><path d="M110 206a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="120" cy="206" r="4" fill="#fff"/></g>
+<g class="hpin p2"><path d="M40 236a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#f6b93b"/><circle cx="50" cy="236" r="4" fill="#0e4f4c"/></g>
+<g class="hpin p3"><path d="M556 236a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="566" cy="236" r="4" fill="#fff"/></g>
+<svg id="hfu" x="140" y="196" width="118" height="94"></svg>
+<svg class="pup" x="250" y="190" width="104" height="104" viewBox="0 0 120 120"><ellipse cx="60" cy="113" rx="34" ry="5" fill="rgba(0,0,0,.15)"/>
+<g class="pb">
+<path class="pt" d="M84 96c13 0 19-9 15-19" stroke="#d48a3c" stroke-width="8" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="90" rx="28" ry="21" fill="#eaa45a"/>
+<ellipse cx="60" cy="95" rx="16" ry="14" fill="#fff3dc"/>
+<rect x="79" y="76" width="17" height="22" rx="6" fill="#3f8f4f"/><rect x="81" y="72" width="13" height="7" rx="3" fill="#2f7a3f"/>
+<path d="M87.5 84.5c-1.6-2.8-6-1.4-4.6 1.8l4.6 4.4 4.6-4.4c1.4-3.2-3-4.6-4.6-1.8z" fill="#fff"/>
+<ellipse cx="46" cy="109" rx="9" ry="5.5" fill="#fff3dc"/><ellipse cx="74" cy="109" rx="9" ry="5.5" fill="#fff3dc"/>
+<path d="M35 68q25 11 50 0l-1 8q-24 9-48 0z" fill="#d9482b"/><path d="M68 74l11 12-9 2z" fill="#b8361e"/>
+<g class="ph">
+<path class="el" d="M38 22C22 20 14 40 18 56c2 9 12 10 16 2l6-26z" fill="#b8692c"/>
+<path class="er" d="M82 22c16-2 24 18 20 34-2 9-12 10-16 2l-6-26z" fill="#b8692c"/>
+<circle cx="60" cy="44" r="27" fill="#f0b46a"/>
+<path d="M60 18c-5 6-6 16-4 24h8c2-8 1-18-4-24z" fill="#fff3dc"/>
+<ellipse cx="60" cy="56" rx="17" ry="12" fill="#fff3dc"/>
+<circle cx="48" cy="43" r="4.8" fill="#2b1d14"/><circle cx="72" cy="43" r="4.8" fill="#2b1d14"/>
+<circle cx="49.6" cy="41.4" r="1.7" fill="#fff"/><circle cx="73.6" cy="41.4" r="1.7" fill="#fff"/>
+<ellipse cx="41" cy="53" rx="5" ry="3" fill="#f28c8c" opacity=".6"/><ellipse cx="79" cy="53" rx="5" ry="3" fill="#f28c8c" opacity=".6"/>
+<path d="M54.5 50h11q0 5.5-5.5 6.5q-5.5-1-5.5-6.5z" fill="#3a2418"/>
+<path d="M60 57v3M60 60q-4 4-7.5 1M60 60q4 4 7.5 1" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M57 62.5q3 7 6 0z" fill="#f27a8a"/>
+</g></g></svg>
+<g class="hbub"><rect x="364" y="214" width="178" height="44" rx="14" fill="#fff"/><path d="M366 236l-14 6 14 4z" fill="#fff"/><text x="453" y="242" text-anchor="middle" font-size="18" font-weight="700" fill="#0e4f4c">汪！一起當社區偵探</text></g>
 </svg></div>
   <div class="panel intro">
     <div class="imasc" id="imasc"></div>
@@ -357,6 +408,28 @@ label.b.off{opacity:.45;pointer-events:none}
 </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="buddy" hidden><div id="bub" role="status" aria-live="polite"></div><svg class="pup" id="pupbtn" viewBox="0 0 120 120" role="button" tabindex="0" aria-label="小狗豆豆，點我聽提示"><ellipse cx="60" cy="113" rx="34" ry="5" fill="rgba(0,0,0,.15)"/>
+<g class="pb">
+<path class="pt" d="M84 96c13 0 19-9 15-19" stroke="#d48a3c" stroke-width="8" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="90" rx="28" ry="21" fill="#eaa45a"/>
+<ellipse cx="60" cy="95" rx="16" ry="14" fill="#fff3dc"/>
+<rect x="79" y="76" width="17" height="22" rx="6" fill="#3f8f4f"/><rect x="81" y="72" width="13" height="7" rx="3" fill="#2f7a3f"/>
+<path d="M87.5 84.5c-1.6-2.8-6-1.4-4.6 1.8l4.6 4.4 4.6-4.4c1.4-3.2-3-4.6-4.6-1.8z" fill="#fff"/>
+<ellipse cx="46" cy="109" rx="9" ry="5.5" fill="#fff3dc"/><ellipse cx="74" cy="109" rx="9" ry="5.5" fill="#fff3dc"/>
+<path d="M35 68q25 11 50 0l-1 8q-24 9-48 0z" fill="#d9482b"/><path d="M68 74l11 12-9 2z" fill="#b8361e"/>
+<g class="ph">
+<path class="el" d="M38 22C22 20 14 40 18 56c2 9 12 10 16 2l6-26z" fill="#b8692c"/>
+<path class="er" d="M82 22c16-2 24 18 20 34-2 9-12 10-16 2l-6-26z" fill="#b8692c"/>
+<circle cx="60" cy="44" r="27" fill="#f0b46a"/>
+<path d="M60 18c-5 6-6 16-4 24h8c2-8 1-18-4-24z" fill="#fff3dc"/>
+<ellipse cx="60" cy="56" rx="17" ry="12" fill="#fff3dc"/>
+<circle cx="48" cy="43" r="4.8" fill="#2b1d14"/><circle cx="72" cy="43" r="4.8" fill="#2b1d14"/>
+<circle cx="49.6" cy="41.4" r="1.7" fill="#fff"/><circle cx="73.6" cy="41.4" r="1.7" fill="#fff"/>
+<ellipse cx="41" cy="53" rx="5" ry="3" fill="#f28c8c" opacity=".6"/><ellipse cx="79" cy="53" rx="5" ry="3" fill="#f28c8c" opacity=".6"/>
+<path d="M54.5 50h11q0 5.5-5.5 6.5q-5.5-1-5.5-6.5z" fill="#3a2418"/>
+<path d="M60 57v3M60 60q-4 4-7.5 1M60 60q4 4 7.5 1" stroke="#3a2418" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M57 62.5q3 7 6 0z" fill="#f27a8a"/>
+</g></g></svg></div>
 <div id="cele" aria-live="polite"></div>
 <div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="gt" hidden></div>
 <div id="clue" class="modal" role="dialog" aria-modal="true" aria-labelledby="clt" hidden></div>
@@ -406,12 +479,12 @@ const CL=[
  {id:'c12',lat:22.9766,lng:120.2150,sys:'休閒娛樂',name:'戶外的人',h:'有沒有人在外面聊天、運動、下棋或遛狗？大概幾個人、什麼年紀？'}
 ];
 const GUIDE=[
- {p:'star',c:'#d9482b',t:'嗨，我是偵探小福！',b:'今天請你們當社區偵探，走一圈大福里，替這個社區做一次健康評估。全程大約 90 分鐘。'},
+ {p:'star',c:'#d9482b',t:'嗨，我是偵探小福！',b:'今天請你們當社區偵探，走一圈大福里，替這個社區做一次健康評估。全程大約 90 分鐘。右下角的小狗豆豆也會一路陪你們，點牠就能聽提示。'},
  {p:'pin',c:'#2f6fd0',t:'第一步：開始記錄路徑',b:'按紅色的「開始記錄路徑」。手機問能不能使用位置時，請按允許。走訪時讓螢幕一直亮著，路線才會畫出來。'},
  {p:'center',c:'#3f8f4f',t:'第二步：走到關卡',b:'地圖上有 8 個編號關卡。點一下關卡，再按「用 Google 地圖導航」，就會帶你們走過去。走到 45 公尺內會自動打卡。'},
  {p:'camera',c:'#d94a74',t:'第三步：觀察、記錄、拍照',b:'打卡後勾選看到的重點，把事實和你們的解讀分開寫。按「拍照」會直接打開相機，拍好的照片馬上存進紀錄。'},
  {p:'chest',c:'#d98a12',t:'第四步：沿路找線索',b:'關卡之間還藏著 12 個線索。經過時手機會震動，跳出「發現線索」。地圖上的線索雷達會告訴你們，最近的線索在哪個方向。'},
- {p:'trophy',c:'#0e4f4c',t:'最後：交出偵探報告',b:'回來後到「偵探報告」頁，列出社區健康問題並排出優先順序，再下載紀錄交給老師。準備好了嗎？出發吧！'}
+ {p:'trophy',c:'#0e4f4c',t:'最後：交出偵探報告',b:'回來後到「偵探報告」頁，列出社區健康問題並排出優先順序，再按「上傳全部紀錄」交給老師。準備好了嗎？出發吧！'}
 ];
 const CRIT=[['sev','嚴重性'],['num','影響人數'],['chg','可改變性'],['care','社區關心度']];
 const O={lat:22.97575,lng:120.2157};
@@ -462,6 +535,10 @@ let S=load(), watchId=null, wake=null, last=null, demoTimer=null, gpsBlocked=fal
 
 function load(){try{const t=localStorage.getItem(KEY);if(t)return Object.assign(blank(),JSON.parse(t))}catch(e){}return blank()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('手機儲存空間不足，請先匯出紀錄或刪除幾張照片');return false}}
+const TIPS=['過馬路走斑馬線。看看行人號誌的秒數，長者走得完嗎？','看看騎樓和人行道，輪椅或嬰兒車走得過去嗎？','記得喝水，天氣熱就找陰涼的地方休息一下。','路邊有沒有積水的容器？那可能是病媒蚊的家。','經過公布欄停一下，社區最近在辦什麼活動？','附近有診所、藥局或健康中心嗎？走過去要多久？','拍環境就好，不拍可辨識的臉、車牌和門牌。','把看到的事實和你們的推論分開寫喔。','誰在路上走動？長者、學生還是上班族？什麼時段人最多？','聞聞看、聽聽看，這裡吵不吵？空氣好不好？'];
+let budT=null,budLast=0,budHi=false,budQ=null;const pick=a=>a[Math.floor(Math.random()*a.length)];
+function say(m,hop){const b=$('#buddy');if(!b||b.hidden||!m)return;const t=$('#bub');t.textContent=m;t.classList.add('on');budLast=Date.now();const p=$('#pupbtn');if(hop!==false&&p){p.classList.remove('hop');p.getBoundingClientRect();p.classList.add('hop')}clearTimeout(budT);budT=setTimeout(()=>t.classList.remove('on'),Math.max(4000,m.length*190))}
+function sayLater(m,ms){clearTimeout(budQ);budQ=setTimeout(()=>say(m),ms||2600)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function proj(lat,lng){return [(lng-O.lng)*Math.cos(O.lat*Math.PI/180)*111320,(O.lat-lat)*110540]}
@@ -523,7 +600,7 @@ async function upload(only){if(upBusy)return;const cfg=upCfg();
     try{const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({...x.body,code:cfg.code})});const j=await r.json();if(!j.ok){fail=j.error||'老師的雲端沒有收下';break}S.up[x.key]=sig(x.body);save();n++}
     catch(e){fail='連不上老師的雲端。請確認網路，或請老師確認上傳網址。';break}}
   upBusy=false;if(b)b.disabled=false;
-  upMsg(fail?`已上傳 ${n} 項，「${todo[n].label}」沒有成功：${fail}`:(only?'這一關已上傳到老師的雲端。':`上傳完成，共 ${n} 項。`),!!fail);if(cur==='report')renderUp()}
+  upMsg(fail?`已上傳 ${n} 項，「${todo[n].label}」沒有成功：${fail}`:(only?'這一關已上傳到老師的雲端。':`上傳完成，共 ${n} 項。`),!!fail);say(fail?'沒傳上去沒關係，到網路好一點的地方再按一次。':(only?'老師收到這一關了！我們去下一關吧。':'全部上傳完成，辛苦了！今天的偵探任務圓滿成功。'));if(cur==='report')renderUp()}
 function renderUp(){const c=upCfg(),ok=okUrl(c.url)&&c.code;const edit=$('#upset').dataset.edit==='1';
   $('#upset').hidden=ok&&!edit;$('#upready').hidden=!(ok&&!edit);$('#upedit').hidden=!(ok&&!edit);
   if(ok)$('#upready').textContent='已設定好老師的上傳網址。';$('#upurl').value=c.url||'';$('#upcode').value=c.code||'';
@@ -532,7 +609,7 @@ let gi=0;
 function openGuide(i){gi=i;const g=GUIDE[i],m=$('#guide');m.hidden=false;const last=i===GUIDE.length-1;
   m.innerHTML=`<div class="sheet"><button class="skip" id="gskip">略過</button>${mascot(g.p,g.c)}<h2 id="gt">${esc(g.t)}</h2><p class="gtxt">${esc(g.b)}</p><div class="dots" aria-hidden="true">${GUIDE.map((x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="gbtns">${i?'<button class="b" id="gprev">上一步</button>':''}<button class="b pri" id="gnext">${last?'開始任務':'下一步'}</button></div><p class="mute" style="text-align:center;margin:8px 0 0">${i+1} / ${GUIDE.length}</p></div>`;
   $('#gnext').onclick=()=>last?closeGuide():openGuide(i+1);const pv=$('#gprev');if(pv)pv.onclick=()=>openGuide(i-1);$('#gskip').onclick=closeGuide;$('#gnext').focus()}
-function closeGuide(){$('#guide').hidden=true;$('#guide').innerHTML='';if(!S.guided){S.guided=true;save()}const h=$('#howto');if(h&&cur==='map')h.focus()}
+function closeGuide(){$('#guide').hidden=true;$('#guide').innerHTML='';if(!budHi){budHi=true;sayLater('汪！我是豆豆，會一路陪你們。先按紅色的「開始記錄路徑」吧！',500)}if(!S.guided){S.guided=true;save()}const h=$('#howto');if(h&&cur==='map')h.focus()}
 function clDone(id){const c=S.cl[id];return !!(c&&c.mode!=='demo'&&(((c.note||'').trim().length>=5)||c.photo))}
 function clPts(){let p=0;for(const k in S.cl){const c=S.cl[k];if(c.mode==='demo')continue;p+=5;if(clDone(k))p+=5}return p}
 function dropDemo(){for(const k in S.ck)if(S.ck[k].mode==='demo')delete S.ck[k];for(const k in S.cl)if(S.cl[k].mode==='demo')delete S.cl[k]}
@@ -552,7 +629,7 @@ function openClue(id,fresh){const c=CL.find(x=>x.id===id),v=S.cl[id];if(!c||!v)r
   const n=$('#cl-n');if(n)n.oninput=()=>{v.note=n.value;save();header()};
   for(const k of ['#cl-cam','#cl-ph']){const inp=$(k);if(inp)inp.onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;try{const old=v.photo;v.photo={d:await shrink(f),t:Date.now(),lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null};if(!save()){v.photo=old;return}th();header();toast('照片已存進線索紀錄')}catch(e){toast('這張照片讀不到，請換一張')}}}
   $('#cl-ok').onclick=closeClue;const lt=$('#cl-later');if(lt)lt.onclick=closeClue;$('#cl-ok').focus()}
-function closeClue(){$('#clue').hidden=true;$('#clue').innerHTML='';clOpen=null;if(cur==='map')renderMap();if(cur==='roam')renderRoam();if(clQ.length)setTimeout(()=>openClue(clQ.shift(),true),400)}
+function closeClue(){const cv=clOpen&&S.cl[clOpen];if(cv&&cv.mode!=='demo')sayLater(clDone(clOpen)?'好眼力！這個線索收進偵探手冊了。':'線索記下來了。寫一句發現或拍張照，可以再加 5 分喔。',400);$('#clue').hidden=true;$('#clue').innerHTML='';clOpen=null;if(cur==='map')renderMap();if(cur==='roam')renderRoam();if(clQ.length)setTimeout(()=>openClue(clQ.shift(),true),400)}
 const DIRS=['北','東北','東','東南','南','西南','西','西北'];
 function bearing(a,b){const y=(b.lng-a.lng)*Math.cos(a.lat*Math.PI/180),x=b.lat-a.lat;return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function radar(){const el=$('#radar');if(!el)return;const left=CL.filter(c=>!S.cl[c.id]);const found=CL.length-left.length;
@@ -577,7 +654,7 @@ function track(k){const now=[];
   for(const x of SYS)if(covered(x))now.push(['b:'+x,{icon:BI[x],c:SYSC[x],t:'獲得徽章',sub:x}]);
   for(let i=1;i<=k;i++)now.push(['lv:'+i,{icon:'trophy',c:'#0e4f4c',t:'升級！',sub:'你們現在是「'+LEVELS[i][1]+'」'}]);
   if(!seen){seen=new Set(now.map(x=>x[0]));return}
-  for(const [key,v] of now)if(!seen.has(key)){seen.add(key);cq.push(v)}
+  let bl=null;for(const [key,v] of now)if(!seen.has(key)){seen.add(key);cq.push(v);const ty=key.split(':')[0];bl=ty==='ck'?v.t+'了！先看看四周，勾選觀察重點吧。':ty==='st'?v.t+'記得按「上傳這一關」交給老師。':ty==='rm'?'隨走任務完成，再加 10 分！':ty==='b'?'拿到「'+v.sub+'」徽章了，好棒！':'升級了！'+v.sub+'。'}if(bl)sayLater(bl,2600+cq.length*1700)
   if(!cbusy)nextCele()}
 function nextCele(){const v=cq.shift();const el=$('#cele');if(!v){cbusy=false;el.classList.remove('on');el.innerHTML='';return}cbusy=true;
   const cols=['#f6b93b','#d9482b','#2f6fd0','#3f8f4f','#d94a74','#11908d'];let cf='';
@@ -585,7 +662,7 @@ function nextCele(){const v=cq.shift();const el=$('#cele');if(!v){cbusy=false;el
   el.innerHTML=cf+`<div class="cc" style="--c:${v.c}"><div class="ci">${ic(v.icon)}</div><b>${esc(v.t)}</b><span>${esc(v.sub)}</span>${v.pt?`<em>${v.pt}</em>`:''}</div>`;
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
   setTimeout(nextCele,cq.length?1700:2300)}
-function show(v){cur=v;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;$('#nav').hidden=v==='start';for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',String(b.dataset.v===v||(v==='station'&&b.dataset.v==='map')));if(v==='map')renderMap();if(v==='roam')renderRoam();if(v==='report')renderReport();header();window.scrollTo(0,0)}
+function show(v){cur=v;const bd=$('#buddy');if(bd){bd.hidden=v==='start';if(v==='start')$('#bub').classList.remove('on')}if(v!=='start'&&!budHi&&S.guided){budHi=true;sayLater('歡迎回來！我們繼續找線索吧。',700)}for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;$('#nav').hidden=v==='start';for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',String(b.dataset.v===v||(v==='station'&&b.dataset.v==='map')));if(v==='map')renderMap();if(v==='roam')renderRoam();if(v==='report')renderReport();header();window.scrollTo(0,0)}
 
 function drawMap(svg,live){
   const pts=BD.map(p=>proj(p[0],p[1])).concat(ST.map(s=>proj(s.lat,s.lng)));
@@ -654,7 +731,7 @@ function startGPS(){
   if(!('geolocation' in navigator)){blocked('這個瀏覽器不能定位。');return}
   gpsMsg('正在取得定位，請到戶外空曠處…');
   try{watchId=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}catch(e){blocked('這個頁面不能使用定位。');return}
-  if(!S.startedAt)S.startedAt=Date.now();S.rec=true;save();askWake();renderMap();
+  if(!S.startedAt)S.startedAt=Date.now();S.rec=true;save();askWake();renderMap();sayLater('出發囉！螢幕要一直亮著，路線才會畫出來。',600);
 }
 function stopGPS(){if(watchId!==null){try{navigator.geolocation.clearWatch(watchId)}catch(e){}}watchId=null;S.rec=false;save();if(wake){wake.release().catch(()=>{});wake=null}}
 function blocked(m){stopGPS();gpsBlocked=true;gpsMsg(m+' 可以在每個關卡按「我已到達」手動打卡，或按「示範路線」看看路徑紀錄的樣子。',true);if(cur==='map')renderMap()}
@@ -724,7 +801,7 @@ function renderStation(){
   const m=$('#manual');if(m)m.onclick=()=>{S.ck[s.id]={t:Date.now(),mode:'manual',lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null};save();renderStation();header()};
   for(const cb of document.querySelectorAll('#v-station .checks input'))cb.onchange=()=>{const j=+cb.dataset.j;e.checks=e.checks.filter(x=>x!==j);if(cb.checked)e.checks.push(j);save();doneMsg();header()};
   for(const ta of document.querySelectorAll('#v-station textarea'))ta.oninput=()=>{e[ta.dataset.f]=ta.value;save();doneMsg();header()};
-  for(const k of ['#f-cam','#f-ph'])$(k).onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;if(e.photos.length>=3){toast('每關最多 3 張照片');return}try{const d=await shrink(f);e.photos.push({d,t:Date.now(),lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null});if(!save()){e.photos.pop();return}renderThumbs();doneMsg();header();toast('照片已存進這一關的紀錄')}catch(err){toast('這張照片讀不到，請換一張')}};
+  for(const k of ['#f-cam','#f-ph'])$(k).onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;if(e.photos.length>=3){toast('每關最多 3 張照片');return}try{const d=await shrink(f);e.photos.push({d,t:Date.now(),lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null});if(!save()){e.photos.pop();return}renderThumbs();doneMsg();header();toast('照片已存進這一關的紀錄');sayLater('拍得好！記得別拍到可辨識的臉喔。',1200)}catch(err){toast('這張照片讀不到，請換一張')}};
 }
 function doneMsg(){const ol=$('#steps');if(ol){const e=entry(curStation),f=[!!S.ck[curStation],e.checks.length>=3,e.seen.trim().length>=20&&e.think.trim().length>=10,e.photos.length>0];[...ol.children].forEach((li,i)=>li.classList.toggle('ok',f[i]))}const el=$('#donemsg');if(el)el.textContent=stDone(curStation)?'這一關的紀錄已完成，加 20 分。':'完成條件：勾 3 項觀察、客觀資料至少 20 字、解讀至少 10 字。'}
 function renderThumbs(){const e=entry(curStation),box=$('#thumbs');if(!box)return;box.innerHTML='';e.photos.forEach((p,k)=>{const fg=document.createElement('figure');const im=document.createElement('img');im.src=p.d;im.alt='第 '+(k+1)+' 張照片';const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','刪除這張照片');b.onclick=()=>{e.photos.splice(k,1);save();renderThumbs();doneMsg();header()};fg.append(im,b);box.append(fg)})}
@@ -806,6 +883,10 @@ let armed=false;$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textC
 $('#eight').innerHTML=ST.map(s=>`<div style="--c:${scol(s)}"><span>${ic(STI[s.id])}</span>${s.n}. ${esc(s.name.replace(/（.*）/,''))}</div>`).join('');
 readHash();testBar();
 $('#imasc').innerHTML=mascot();
+{const hf=$('#hfu');if(hf)hf.outerHTML=mascot().replace('<svg class="gart"','<svg x="140" y="196" width="118" height="94" class="hfu"');}
+{const pb=$('#pupbtn');if(pb){const tap=()=>say(pick(TIPS));pb.addEventListener('click',tap);pb.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tap()}})}
+ $('#bub').addEventListener('click',()=>$('#bub').classList.remove('on'));
+ setInterval(()=>{if(document.visibilityState!=='visible'||!(cur==='map'||cur==='roam'||cur==='station'))return;if(!$('#guide').hidden||!$('#clue').hidden)return;if(Date.now()-budLast<150000)return;say(pick(TIPS),false)},30000);}
 probeTiles();
 try{if(window.self!==window.top)gpsBlocked=true}catch(e){gpsBlocked=true}
 if(S.group){$('#g').value=S.group;$('#m').value=S.members;if(S.sim&&S.track.length)gpsMsg('目前顯示的是示範路線。按「開始記錄路徑」會清除示範，改用真實定位。');else if(S.track.length)gpsMsg('上次的路徑已保留。按「繼續記錄路徑」接著走。');S.rec=false;show('map')}else show('start');
