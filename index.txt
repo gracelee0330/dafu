@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大福里社區偵探</title>
+<meta name="claude:search" content="給護理學生用的走訪式社區評估遊戲。學生分組實地走訪一個都市里，在地圖上依序抵達八個關卡，勾選觀察重點、記錄客觀資料與推論、拍照，並完成隨走任務。手機會在真實街道地圖上記錄走訪路徑與距離，每一關可用 Google 地圖導航，必須走到現場才能打卡，最後整理成社區評估報告與社區健康問題優先順序，可複製或下載。類似定點尋寶、實境解謎與擋風玻璃式社區調查。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf5e9,#0f1f1e);--panel:light-dark(#ffffff,#182b2a);--ink:light-dark(#17302e,#eef4ef);--mute:light-dark(#5d6b68,#9fb1ad);--line:light-dark(#e8dfcf,#2a4240);--teal:#0e4f4c;--teal2:#13625e;--gold:#f6b93b;--red:#d9482b;--acc:light-dark(#d9482b,#ef6a4c);--accink:#fff;--map:light-dark(#f3ecdd,#13302e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--teal);color:#fff;padding:12px 16px 0;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:960px;margin:0 auto;flex-wrap:wrap}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.1;margin:0;font-weight:900;display:flex;align-items:center;gap:8px}
+h1 svg{width:30px;height:30px;flex:none}
+#hd{flex:1 1 220px;max-width:360px;font-size:14px}
+.hud{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lv{font-weight:700}
+.pts{position:relative;white-space:nowrap}
+.pts b{font-size:24px;font-weight:900;color:var(--gold);display:inline-block}
+.pts b.pop{animation:pop .5s}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#ffd978);border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
+.nx{font-size:12px;opacity:.85}
+.fp{position:absolute;right:0;top:-4px;color:var(--gold);font-weight:900;font-size:20px;pointer-events:none;animation:float 1.2s forwards}
+nav{display:flex;gap:6px;max-width:960px;margin:10px auto 0;overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;color:#fff;font:inherit;font-size:15px;font-weight:500;padding:10px 12px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;opacity:.8;display:flex;gap:6px;align-items:center;justify-content:center}
+nav button svg{width:20px;height:20px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+main{max-width:960px;margin:0 auto;padding:16px}
+h2{font-size:26px;line-height:1.2;margin:8px 0 12px;font-weight:900}
+h3{font-size:18px;margin:18px 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 0 var(--line)}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:disabled,textarea:disabled{opacity:.5}
+textarea{min-height:84px;resize:vertical}
+a.b{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+button.b,a.b{font:inherit;font-size:16px;font-weight:500;min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button.b:active,a.b:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+button.b.pri{background:var(--red);border-color:#8f2a17;color:#fff;font-weight:700;box-shadow:0 4px 0 #8f2a17}
+button.b.pri:active{box-shadow:0 0 0 #8f2a17}
+a.b.gm{border-color:#1a73e8;color:#1a73e8;box-shadow:0 3px 0 #1a73e8}
+a.b svg{width:20px;height:20px}
+button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gps{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:8px 10px;border:2px solid var(--line)}
+.stat b{display:block;font-size:22px;line-height:1.2;font-weight:900}
+.stat span{font-size:13px;color:var(--mute)}
+#gpsmsg{font-size:15px;display:flex;gap:8px;align-items:center}
+#gpsmsg::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none}
+#gpsmsg.live::before{background:#2fbf71;box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:ping 1.6s infinite}
+#gpsmsg.warn{color:var(--acc);font-weight:500}
+#gpsmsg.warn::before{background:var(--acc)}
+.mapwrap{background:var(--map);border:2px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 14px}
+svg.map{display:block;width:100%;height:auto;max-height:62vh;touch-action:manipulation}
+.bd{fill:light-dark(rgba(217,72,43,.07),rgba(239,106,76,.1));stroke:var(--acc);stroke-width:3;stroke-dasharray:10 6;vector-effect:non-scaling-stroke}
+.side{fill:var(--mute);font-size:15px}
+.trk{fill:none;stroke:#2563eb;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.trk.sim{stroke-dasharray:2 8}
+.pin circle{fill:var(--c);stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}
+.pin.ok circle{fill:var(--gold)}
+.pin text{fill:#fff;font-size:16px;font-weight:900;text-anchor:middle;dominant-baseline:central}
+.pin.ok text{fill:#17302e}
+.pin{cursor:pointer}
+.me{fill:#1f6feb;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}
+.acc{fill:rgba(31,111,235,.15);stroke:none}
+.lmap{height:62vh;min-height:320px;background:#e5e3df}
+.lnum{background:none;border:0}
+.lnum b{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--c);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.lnum b i{transform:rotate(45deg);font:900 15px "Noto Sans TC",sans-serif;color:#fff;font-style:normal}
+.lnum.ok b{background:#f6b93b}.lnum.ok b i{color:#17302e}
+.lnum:not(.ok) b{animation:bob 2.4s ease-in-out infinite}
+#mapnote{margin:8px 12px;font-size:14px}
+.leaflet-container{font:14px "Noto Sans TC",sans-serif}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{position:relative;display:flex;gap:12px;align-items:flex-start;text-align:start;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:inherit;cursor:pointer;width:100%;overflow:hidden;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.ico{position:relative;flex:none;width:58px;height:58px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center}
+.ico svg{width:38px;height:38px}
+.ico i{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);font:900 13px/24px sans-serif;text-align:center;font-style:normal}
+.card.ok .ico i{background:var(--gold);color:#17302e}
+.ct b{display:block;font-size:17px}
+.ct>span{display:block}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:99px;margin:4px 4px 0 0;color:var(--c,var(--mute));background:color-mix(in srgb,var(--c,#888) 14%,transparent)}
+.state{font-size:13px;color:var(--acc);font-weight:700;margin-top:4px}
+.card.ok .state{color:#2f9a5d}
+.stamp{position:absolute;right:10px;bottom:8px;border:3px solid var(--red);color:var(--red);font-weight:900;font-size:15px;padding:0 8px;border-radius:6px;transform:rotate(-12deg);opacity:.85;animation:stamp .5s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.bdg{text-align:center;font-size:12px;color:var(--mute)}
+.bdg span{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:var(--line);color:var(--mute);border:3px dashed var(--mute);opacity:.6}
+.bdg svg{width:34px;height:34px}
+.bdg.ok{color:var(--ink);font-weight:700}
+.bdg.ok span{background:var(--c);color:#fff;border:4px solid var(--gold);opacity:1;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.bdg small{display:block;font-size:12px}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bhead b{color:var(--acc);font-size:20px;font-weight:900}
+.checks label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:4px 0;padding:8px 10px;border-radius:10px;cursor:pointer}
+.checks label:has(input:checked){background:color-mix(in srgb,var(--c,#f6b93b) 14%,transparent);font-weight:500}
+.checks input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--c,var(--acc))}
+.shero{display:flex;gap:14px;align-items:center;background:var(--c);color:#fff;border-radius:20px;padding:18px;margin:12px 0;position:relative;overflow:hidden}
+.shero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.12)}
+.shero h2{margin:2px 0;color:#fff}
+.shero p{margin:0;opacity:.9;font-size:14px}
+.shero .tag{color:#fff;background:rgba(255,255,255,.22)}
+.sico{flex:none;width:76px;height:76px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.sico svg{width:52px;height:52px}
+.sn{display:inline-block;background:#fff;color:#17302e;font-weight:900;font-size:13px;padding:1px 10px;border-radius:99px}
+.q{position:relative;font-size:19px;font-weight:700;line-height:1.45;background:var(--panel);border:2px solid var(--ink);border-radius:16px;padding:14px 16px 14px;margin:16px 0 14px}
+.q span{position:absolute;top:-12px;left:14px;background:var(--gold);color:#17302e;font-size:13px;font-weight:900;padding:0 10px;border-radius:99px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px;flex-wrap:wrap}
+.steps li{flex:1 1 70px;text-align:center;font-size:13px;padding:6px 4px;border-radius:99px;background:var(--line);color:var(--mute);font-weight:500}
+.steps li.ok{background:#2f9a5d;color:#fff}
+.steps li.ok::before{content:"✓ "}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
+.thumbs button{position:absolute;top:2px;right:2px;min-height:32px;min-width:32px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;cursor:pointer}
+.arrive{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.arrive>b{color:#2f9a5d;font-size:18px}
+.rm{position:relative;border-inline-start:6px solid var(--c)}
+.rmh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.rmh b{flex:1;font-size:17px}
+.rico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center}
+.rico svg{width:28px;height:28px}
+.rm.ok .rico{box-shadow:0 0 0 3px var(--gold)}
+.rm .state{color:#2f9a5d}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+#cele{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:20;opacity:0;overflow:hidden}
+#cele.on{opacity:1}
+.cc{background:var(--panel);color:var(--ink);border:4px solid var(--c);border-radius:24px;padding:20px 28px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);min-width:220px;max-width:86vw}
+#cele.on .cc{animation:popin .45s cubic-bezier(.2,1.4,.4,1)}
+.ci{width:86px;height:86px;margin:0 auto 8px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;border:4px solid var(--gold)}
+.ci svg{width:52px;height:52px}
+.cc b{display:block;font-size:22px;font-weight:900}
+.cc span{display:block;color:var(--mute)}
+.cc em{display:block;font-style:normal;font-size:30px;font-weight:900;color:var(--acc);margin-top:4px}
+.cf{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+.hero{margin:-16px calc(50% - 50vw) 0;background:var(--teal)}
+.hero svg{display:block;width:100%;max-width:960px;margin:0 auto;height:auto}
+.intro{margin-top:-28px;position:relative}
+.intro h2{font-size:clamp(26px,6vw,36px)}
+.eight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.eight div{text-align:center;font-size:12px;line-height:1.3}
+.eight span{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 4px;border-radius:12px;background:var(--c);color:#fff}
+.eight svg{width:32px;height:32px}
+ul.rules{padding:0;margin:6px 0;list-style:none}
+ul.rules li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+ul.rules li::before{content:"";flex:none;width:10px;height:10px;margin-top:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.cov{display:none}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:start;vertical-align:top}
+.dx{border-top:2px dashed var(--line);padding-top:10px;margin-top:10px}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rank{font-weight:900;color:var(--acc);font-size:20px}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px;font-size:14px;max-height:280px;overflow:auto}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+@keyframes pop{40%{transform:scale(1.5)}}
+@keyframes float{to{transform:translateY(-34px);opacity:0}}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+@keyframes bob{50%{transform:rotate(-45deg) translate(3px,-3px)}}
+@keyframes stamp{0%{transform:rotate(-12deg) scale(2.4);opacity:0}100%{transform:rotate(-12deg) scale(1);opacity:.85}}
+@keyframes popin{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.cf{display:none}}
+.vh{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.b{display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer}
+label.b svg{width:22px;height:22px}
+label.b.off{opacity:.45;pointer-events:none}
+.lbl{display:block;font-weight:500;margin:14px 0 6px}
+.modal{position:fixed;inset:0;background:rgba(8,30,28,.62);display:grid;place-items:center;z-index:15;padding:14px}
+.sheet{position:relative;background:var(--panel);color:var(--ink);border-radius:24px;max-width:440px;width:100%;padding:18px 18px 16px;max-height:94vh;overflow:auto;box-shadow:0 16px 50px rgba(0,0,0,.4);animation:popin .35s cubic-bezier(.2,1.3,.4,1)}
+.sheet h2{margin:4px 0 8px;text-align:center}
+.sheet .gtxt{font-size:17px;line-height:1.65;text-align:start}
+.gart{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+.masc{animation:bob2 2.6s ease-in-out infinite;transform-origin:110px 170px}
+.dots{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--red);width:26px;border-radius:99px}
+.gbtns{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.gbtns .b{flex:1 1 120px}
+.skip{position:absolute;top:10px;right:12px;background:none;border:0;color:var(--mute);font:inherit;font-size:15px;min-height:44px;padding:0 8px;cursor:pointer}
+.radar{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--gold) 14%,var(--panel));border:2px dashed var(--gold);border-radius:14px;padding:8px 12px;font-size:15px}
+.radar .rd{flex:none;width:46px;height:46px;border-radius:50%;background:var(--teal);display:grid;place-items:center;position:relative}
+.radar .rd::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);animation:ring 2s infinite}
+.radar .rd svg{width:30px;height:30px;transition:transform .5s}
+.radar b{display:block}
+.clue{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font:inherit;color:inherit;text-align:start;width:100%;cursor:pointer}
+.clue .rico{background:var(--c)}
+.clue.lock{cursor:default;opacity:.7;border-style:dashed}
+.clue.lock .rico{background:var(--line);color:var(--mute)}
+.cbadge{display:inline-block;background:var(--gold);color:#17302e;font-weight:900;border-radius:99px;padding:0 12px;margin:0 auto 6px}
+.ctr{text-align:center}
+.lclue{background:none;border:0}
+.lclue b{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#f6b93b;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);color:#17302e}
+.lclue b svg{width:20px;height:20px}
+.cpin rect{fill:#f6b93b;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke}
+.cpin{cursor:pointer}
+.imasc{float:right;width:120px;margin:-6px -4px 0 6px}
+@keyframes bob2{50%{transform:translateY(-7px)}}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="13" fill="none" stroke="#f6b93b" stroke-width="5"/><path d="M30 30l12 12" stroke="#f6b93b" stroke-width="6" stroke-linecap="round"/></svg>大福里社區偵探</h1><div id="hd"></div></div>
+  <nav id="nav" hidden>
+    <button data-v="map"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4a14 14 0 0114 14c0 11-14 26-14 26S10 29 10 18A14 14 0 0124 4z" fill="currentColor"/><circle cx="24" cy="18" r="5" fill="var(--teal)"/></svg>關卡地圖</button>
+    <button data-v="roam"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h32v32H8z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M15 24l6 6 12-13" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>隨走任務</button>
+    <button data-v="report"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 4h20l8 8v32H10z" fill="currentColor"/><path d="M16 22h16M16 30h16M16 38h10" stroke="var(--teal)" stroke-width="3"/></svg>偵探報告</button>
+  </nav>
+</header>
+<main>
+<section id="v-start">
+  <div class="hero"><svg viewBox="0 0 600 230" role="img" aria-label="大福里街景插畫：老街屋、廟宇、公園大樹與鐵道綠園道">
+<rect width="600" height="230" fill="#0e4f4c"/>
+<circle cx="528" cy="50" r="24" fill="#f6b93b"/><circle cx="528" cy="50" r="36" fill="#f6b93b" opacity=".18"/>
+<g fill="#13625e"><rect x="0" y="78" width="70" height="120"/><rect x="300" y="60" width="44" height="140"/><rect x="420" y="88" width="64" height="110"/><rect x="488" y="104" width="112" height="96"/></g>
+<g><rect x="12" y="112" width="100" height="86" fill="#f3e2c3"/><rect x="8" y="104" width="108" height="10" fill="#d9482b"/>
+<path d="M26 146v-14a9 9 0 0118 0v14zM56 146v-14a9 9 0 0118 0v14zM86 146v-14a9 9 0 0118 0v14z" fill="#0e4f4c"/>
+<path d="M12 198v-30a12 12 0 0124 0v30M40 198v-30a12 12 0 0124 0v30M68 198v-30a12 12 0 0124 0v30" fill="#c9b48e"/>
+<rect x="18" y="156" width="40" height="6" fill="#f6b93b"/></g>
+<g><rect x="150" y="128" width="130" height="70" fill="#d9482b"/><rect x="198" y="152" width="34" height="46" fill="#7a1f12"/><circle cx="170" cy="150" r="7" fill="#f6b93b"/><circle cx="260" cy="150" r="7" fill="#f6b93b"/>
+<path d="M132 130q22-4 34-22h98q12 18 34 22l-8 2q-14-2-26-10H166q-12 8-26 10z" fill="#7a1f12"/>
+<path d="M160 108q-6-10-14-14M270 108q6-10 14-14" stroke="#7a1f12" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M176 102q10-14 20-20h38q10 6 20 20z" fill="#9b2a18"/><circle cx="215" cy="80" r="6" fill="#f6b93b"/></g>
+<g><rect x="356" y="140" width="8" height="58" fill="#5a3a20"/><circle cx="346" cy="126" r="24" fill="#3f8f4f"/><circle cx="374" cy="120" r="22" fill="#4fa860"/><circle cx="360" cy="104" r="20" fill="#5bb86c"/>
+<rect x="382" y="178" width="30" height="5" fill="#f3e2c3"/><rect x="384" y="183" width="3" height="14" fill="#f3e2c3"/><rect x="407" y="183" width="3" height="14" fill="#f3e2c3"/></g>
+<g><rect x="430" y="150" width="140" height="30" rx="8" fill="#f3e2c3"/><rect x="440" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="470" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="500" y="156" width="22" height="14" rx="2" fill="#0e4f4c"/><rect x="530" y="156" width="30" height="14" rx="2" fill="#0e4f4c"/><rect x="430" y="172" width="140" height="4" fill="#d9482b"/><circle cx="455" cy="182" r="5" fill="#17302e"/><circle cx="545" cy="182" r="5" fill="#17302e"/></g>
+<rect y="196" width="600" height="34" fill="#0a3f3c"/><rect x="424" y="188" width="176" height="5" fill="#6f7d79"/>
+<path d="M30 214C120 200 180 226 260 212S420 196 560 214" fill="none" stroke="#f6b93b" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g><path d="M110 206a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="120" cy="206" r="4" fill="#fff"/></g>
+<g><path d="M300 200a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#f6b93b"/><circle cx="310" cy="200" r="4" fill="#0e4f4c"/></g>
+<g><path d="M470 204a10 10 0 0120 0c0 8-10 16-10 16s-10-8-10-16z" fill="#d9482b"/><circle cx="480" cy="204" r="4" fill="#fff"/></g>
+</svg></div>
+  <div class="panel intro">
+    <div class="imasc" id="imasc"></div>
+    <h2>走一圈大福里，破解社區的健康密碼</h2>
+    <p>依「社區為夥伴模式」，你們要走訪 8 個關卡，涵蓋社區核心與八個次系統。手機會記錄你們的走訪路徑，最後整理成社區評估報告與社區健康問題的優先順序。</p>
+    <p class="mute">範圍：臺南市東區大福里，北至立德八路、南至中華東路三段、西至大同路、東至原縱貫鐵路（地下化後施工中）。</p>
+    <h3>八個關卡</h3>
+    <div class="eight" id="eight"></div>
+    <label for="g">組別名稱</label>
+    <input id="g" type="text" autocomplete="off" placeholder="例如：第 3 組">
+    <label for="m">組員（只寫名字或座號）</label>
+    <input id="m" type="text" autocomplete="off" placeholder="例如：小林、阿明、佳佳">
+    <h3>出發前的約定</h3>
+    <ul class="rules">
+      <li>三人同行，不單獨脫隊，過馬路走斑馬線。</li>
+      <li>拍環境，不拍可辨識的臉、車牌與門牌；要拍人或訪談，先說明身分並取得同意。</li>
+      <li>不進入私人住宅或店內工作區，不翻動別人的物品。</li>
+      <li>把看到的事實和自己的推論分開寫，不用外表判斷別人的身分。</li>
+      <li>走訪時請讓手機螢幕保持亮著，路徑才會持續記錄。</li>
+    </ul>
+    <div class="row" style="margin-top:12px"><button class="b pri" id="go">出發，開始走訪</button></div>
+    <p class="mute" style="margin-top:10px">第一次玩？按下出發後，偵探小福會一步一步告訴你們怎麼開始。</p>
+  </div>
+  <details class="panel">
+    <summary>給帶隊老師</summary>
+    <p>建議 3 人一組，平日上午 9 到 12 點出發（大同市場週二到週日上午營業），走訪 90 分鐘。紀錄只存在學生自己的手機，完成後請學生在「報告」頁複製報告或下載 GPX 路徑與 JSON 紀錄繳交。照片會縮小後存在同一份紀錄裡，下載 JSON 時一起帶走。</p>
+    <p>要讓照片和紀錄自動回到老師的 Google 雲端資料夾，老師需要先部署一段接收程式，再把上傳網址和班級代碼給學生，或給學生一個網址結尾加上 <code>#up=上傳網址&amp;code=班級代碼</code> 的連結。claude.ai 預覽不能上傳。</p>
+    <p>12 個沿路線索的位置是依地圖估計的，提示只請學生「找找看」，不保證現場一定有。建議老師先實地走一次，再決定要不要調整。</p>
+    <p>手機定位需要以 https 網址開啟本頁。在 claude.ai 預覽中定位會被擋下，這時可用「我已到達」手動打卡，或按「示範路線」看路徑紀錄效果。</p>
+    <h3>產生給學生的連結</h3>
+    <p class="mute">把這個網頁放上 https 網站後，在那個網址打開本頁，填入雲端接收程式的網址和班級代碼，就會得到一個學生點開即可玩、上傳也設定好的連結。</p>
+    <label for="lkurl">雲端接收程式網址</label><input id="lkurl" type="text" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <label for="lkcode">班級代碼</label><input id="lkcode" type="text" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button class="b pri" id="mklink">產生學生連結</button><button class="b" id="cplink" hidden>複製連結</button></div>
+    <p id="lkout" style="word-break:break-all;margin-top:8px"></p>
+  </details>
+</section>
+
+<section id="v-map" hidden>
+  <div class="panel gps">
+    <h2 style="margin:0">偵探任務地圖</h2>
+    <div id="gpsmsg">尚未開始記錄路徑。</div>
+    <div class="row">
+      <button class="b pri" id="rec">開始記錄路徑</button>
+      <button class="b" id="pause" hidden>暫停</button>
+      <button class="b" id="demo" hidden>示範路線</button>
+      <button class="b" id="howto">怎麼玩</button>
+    </div>
+    <div class="radar" id="radar"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="mapwrap"><div id="lmap" class="lmap" hidden></div><svg class="map" id="map" role="img" aria-label="大福里範圍、關卡與走訪路徑"></svg><p id="mapnote" class="mute" hidden></p></div>
+  <p><a class="b gm" href="https://www.google.com/maps/search/?api=1&amp;query=22.97575,120.2157" target="_blank" rel="noopener">在 Google 地圖打開大福里</a></p>
+  <p class="mute">紅色虛線是里界示意，依區公所公布的四至繪製。地圖上的數字是關卡，點一下可以打開。</p>
+  <h3>關卡</h3>
+  <div class="list" id="slist"></div>
+  <div class="panel" style="margin-top:16px"><div class="bhead"><h3 style="margin:0">次系統徽章</h3><b id="bcount"></b></div><p class="mute">完成某個次系統的關卡紀錄或隨走任務，就能點亮那一枚徽章。</p><div class="badges" id="badges"></div></div>
+</section>
+
+<section id="v-station" hidden></section>
+
+<section id="v-roam" hidden>
+  <h2>沿路線索</h2>
+  <p>大福里裡藏著 12 個線索。開著路徑記錄走到附近，手機會震動並跳出「發現線索」。找到加 5 分，寫下發現或拍照再加 5 分。</p>
+  <p class="mute" id="clcount"></p>
+  <div class="list" id="cllist" style="margin-bottom:22px"></div>
+  <h2>隨走任務</h2>
+  <p>走在關卡之間時，隨時可以完成這些任務。每完成一項加 10 分。</p>
+  <div id="rlist"></div>
+</section>
+
+<section id="v-report" hidden>
+  <h2>偵探報告</h2>
+  <div class="panel"><h3 style="margin-top:0">走訪摘要</h3><div class="stats" id="rstats"></div>
+    <div class="mapwrap" style="margin-top:12px"><div id="lrmap" class="lmap" hidden></div><svg class="map" id="rmap" role="img" aria-label="走訪路徑總覽"></svg></div>
+  </div>
+  <div class="panel"><div class="bhead"><h3 style="margin-top:0">次系統徽章：都評估到了嗎</h3><b id="rbcount"></b></div><div class="badges" id="rbadges"></div><div class="cov" id="cov"></div></div>
+  <div class="panel"><h3 style="margin-top:0">社區健康問題與優先順序</h3>
+    <p class="mute">依走訪資料寫出三個社區健康問題，每項標準給 1 到 3 分，總分高者優先。</p>
+    <div id="dx"></div>
+    <div id="rank"></div>
+  </div>
+  <div class="panel up" id="uppanel"><h3 style="margin-top:0">上傳到老師的雲端</h3>
+    <p class="mute">照片和紀錄會依組別與次系統分好資料夾，文字整理進同一張試算表。可以重複上傳，只會送出新的或改過的內容。</p>
+    <div id="upset">
+      <label for="upurl">上傳網址（老師提供）</label><input id="upurl" type="text" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="upcode">班級代碼</label><input id="upcode" type="text" autocomplete="off">
+    </div>
+    <p id="upready" class="mute" hidden></p>
+    <div class="row" style="margin-top:12px"><button class="b pri" id="upall">上傳全部紀錄</button><button class="b" id="upedit" hidden>修改上傳設定</button></div>
+    <p id="upmsg" class="mute" role="status" style="margin-top:8px"></p>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">匯出與繳交</h3>
+    <div class="row">
+      <button class="b pri" id="cpRep">複製報告文字</button>
+      <button class="b" id="dlGpx">下載路徑 GPX</button>
+      <button class="b" id="dlJson">下載完整紀錄 JSON</button>
+      <button class="b" id="cpJson">複製紀錄 JSON（不含照片）</button>
+    </div>
+    <p class="mute" style="margin-top:8px">若按下載沒有反應，請改用複製。</p>
+    <pre id="preview"></pre>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">重新開始</h3>
+    <p class="mute">會清除這支手機上這一組的所有紀錄。</p>
+    <button class="b" id="reset">清除紀錄</button>
+  </div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="cele" aria-live="polite"></div>
+<div id="guide" class="modal" role="dialog" aria-modal="true" aria-labelledby="gt" hidden></div>
+<div id="clue" class="modal" role="dialog" aria-modal="true" aria-labelledby="clt" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const KEY='dafu-walk-v1';
+const SYS=['社區核心','物理環境','健康與社會服務','經濟','交通與安全','政治與政府','溝通','教育','休閒娛樂'];
+const ST=[
+ {id:'s1',n:1,name:'大福里活動中心',where:'立德九路 46 號（里內）',lat:22.9770471,lng:120.215209,sys:['社區核心','政治與政府'],q:'誰住在大福里？這裡的人怎麼參與公共事務？',checks:['公布欄上有哪些公告（健康、福利、活動、選舉）','活動中心的課程或活動，對象是哪些年齡層','現場使用者的大約年齡與人數','建築有無坡道、扶手、無障礙廁所','里長服務處（立德七路 32 號）的位置與服務方式']},
+ {id:'s2',n:2,name:'大福公園',where:'立德四路與立德七路口（里內）',lat:22.9761431,lng:120.2155134,sys:['休閒娛樂','物理環境'],q:'公園是誰在用？環境安全乾淨嗎？',checks:['使用者：長者、幼兒、上班族、外籍看護','運動與遊憩設施的種類與損壞情形','遮蔭、座椅、照明、廁所','積水容器、垃圾、犬隻排泄物','公園周邊的住宅型態與屋況']},
+ {id:'s3',n:3,name:'大同路醫療街',where:'大同路二段的藥局與診所（西界）',lat:22.9762344,lng:120.2141345,sys:['健康與社會服務'],q:'居民走路可以到哪些醫療資源？還缺什麼？',checks:['藥局與診所的數量和科別','營業時間是否涵蓋晚上與週末','入口有無階梯，輪椅能不能進去','有無慢性處方箋、長照或社福資訊','對街（南區）有哪些資源可以補足']},
+ {id:'s4',n:4,name:'大同市場',where:'立德十路 30 巷（北界外，大德里）',lat:22.977604,lng:120.2145217,sys:['經濟'],q:'居民在哪裡買菜吃飯？在地經濟長什麼樣子？',checks:['營業時段，現在是否營業','生鮮蔬果、熟食與外食的比例','攤商與顧客的年齡層','價格與付款方式（現金、行動支付）','附近空置或出租的店面']},
+ {id:'s5',n:5,name:'玉虛宮與大聖殿',where:'立德二路 8 巷（里內）',lat:22.9746912,lng:120.2147447,sys:['溝通','社區核心'],q:'居民的信仰與聚會在哪裡？消息怎麼傳開？',checks:['宮廟的活動、慶典或公告','廟埕是否是聚會或聊天的地方','傳單與海報使用的語言','鄰里之間的非正式消息管道（問一位居民）','宮廟是否辦理健康或關懷活動']},
+ {id:'s6',n:6,name:'中華東路三段（南界）',where:'與崇明里為界的大馬路',lat:22.97425,lng:120.2158,sys:['交通與安全'],q:'走路、騎車、搭公車安全嗎？',checks:['車流量、車速與大型車比例','行人號誌秒數、斑馬線、行人庇護島','人行道是否連續、有無被機車或攤位占用','公車站位置、路線與候車設施','路燈與監視器']},
+ {id:'s7',n:7,name:'鐵道綠園道（東界）',where:'原縱貫鐵路，地下化後施工中',lat:22.9758,lng:120.2171,sys:['物理環境','交通與安全','政治與政府'],q:'鐵路地下化之後，東界正在怎麼改變？',checks:['施工圍籬、告示與施工期程','行人與自行車通行是否安全','噪音、粉塵與夜間照明','原平交道或地下道的現況','居民對綠園道的期待（問一位居民）']},
+ {id:'s8',n:8,name:'立德八路與大同路口',where:'西北角，北界與西界交會處',lat:22.9773,lng:120.2141,sys:['教育','經濟'],q:'孩子上學走哪裡？大同路的商業長什麼樣子？',checks:['幼兒園、補習班、安親班的位置','上下學時段的學童動線與路口安全','大同路店家類型（餐飲、醫療、零售、空置）','招牌語言與服務對象','對面南區與大福里的差異']}
+];
+const RM=[
+ {id:'r1',name:'積水容器偵查',sys:'物理環境',p:'找出一處可能孳生病媒蚊的積水容器，拍照並記錄位置。不要翻動私人物品。'},
+ {id:'r2',name:'輪椅走得過嗎',sys:'交通與安全',p:'找一處方便輪椅通行的坡道，和一處會擋住輪椅或嬰兒車的地方。'},
+ {id:'r3',name:'急救資源',sys:'健康與社會服務',p:'找找看附近有沒有 AED、消防栓或急救相關標示。'},
+ {id:'r4',name:'長者友善角落',sys:'休閒娛樂',p:'記錄一處長者可以坐下休息、有遮蔭或扶手的地方。'},
+ {id:'r5',name:'空屋與空店',sys:'經濟',p:'選一條街，數一數空置或待租的店面，記下街名與數量。'},
+ {id:'r6',name:'夜晚會暗嗎',sys:'交通與安全',p:'記下一段路燈間距大、夜間可能很暗的路段。'},
+ {id:'r7',name:'居民的聲音',sys:'社區核心',p:'徵得同意後，請一位居民說說住在大福里最好的地方，和最希望改善的地方。只記內容，不記姓名、地址或電話。'},
+ {id:'r8',name:'數字會說話',sys:'社區核心',p:'查臺南市民政局的里別人口資料，填入大福里的人口數、戶數、65 歲以上比例與資料月份。',pop:true},
+ {id:'r9',name:'訊息從哪裡來',sys:'溝通',p:'找出兩種居民得到社區消息的管道，例如公布欄、廣播、宮廟、LINE 群組。'},
+ {id:'r10',name:'公共建設與里政',sys:'政治與政府',p:'記錄一項正在進行或剛完成的公共建設，或一則里辦公處的公告。'}
+];
+const BD=[[22.9774,120.2140],[22.9774,120.2172],[22.9743,120.2175],[22.9741,120.2139]];
+const SIDES=['立德八路（北界）','原鐵道（東界）','中華東路三段（南界）','大同路（西界）'];
+const DEMO=['s1','s4','s8','s3','s5','s6','s7','s2','s1'];
+const CL=[
+ {id:'c1',lat:22.9768,lng:120.2141,sys:'經濟',name:'騎樓店家',h:'數一數這段大同路騎樓有幾家店，哪一種店最多？'},
+ {id:'c2',lat:22.9750,lng:120.2140,sys:'交通與安全',name:'騎樓好走嗎',h:'沿著騎樓走一小段，有沒有高低差、機車或雜物擋路？輪椅過得去嗎？'},
+ {id:'c3',lat:22.9773,lng:120.2150,sys:'教育',name:'孩子的去處',h:'附近找找補習班、安親班或幼兒園的招牌，記下有幾家。'},
+ {id:'c4',lat:22.9773,lng:120.2163,sys:'物理環境',name:'垃圾與回收',h:'找找垃圾車或資源回收的時間地點公告。路邊乾淨嗎？'},
+ {id:'c5',lat:22.9768,lng:120.2172,sys:'政治與政府',name:'施工告示',h:'看看鐵道邊的施工圍籬或告示，寫了什麼工程、做到什麼時候？'},
+ {id:'c6',lat:22.9750,lng:120.2173,sys:'交通與安全',name:'怎麼過鐵道',h:'行人和機車在這附近怎麼跨過鐵道？這條路線安全嗎？'},
+ {id:'c7',lat:22.9743,lng:120.2166,sys:'交通與安全',name:'等公車',h:'找到最近的公車站，記下有幾條路線，有沒有座椅和遮雨棚。'},
+ {id:'c8',lat:22.9742,lng:120.2148,sys:'經濟',name:'大馬路的店',h:'中華東路邊是哪些類型的店？和巷子裡的店有什麼不同？'},
+ {id:'c9',lat:22.9758,lng:120.2164,sys:'社區核心',name:'住宅樣貌',h:'巷子裡大多是透天厝、公寓還是大樓？門口有沒有斜坡或扶手？'},
+ {id:'c10',lat:22.9765,lng:120.2160,sys:'健康與社會服務',name:'關懷的痕跡',h:'找找門口或布告欄上有沒有長照、獨居關懷、捐血或疫苗的資訊。'},
+ {id:'c11',lat:22.9752,lng:120.2156,sys:'溝通',name:'社區的消息',h:'看看附近的布告欄、紅布條或廣播喇叭。社區的消息是怎麼傳開的？'},
+ {id:'c12',lat:22.9766,lng:120.2150,sys:'休閒娛樂',name:'戶外的人',h:'有沒有人在外面聊天、運動、下棋或遛狗？大概幾個人、什麼年紀？'}
+];
+const GUIDE=[
+ {p:'star',c:'#d9482b',t:'嗨，我是偵探小福！',b:'今天請你們當社區偵探，走一圈大福里，替這個社區做一次健康評估。三人一組，全程大約 90 分鐘。'},
+ {p:'pin',c:'#2f6fd0',t:'第一步：開始記錄路徑',b:'按紅色的「開始記錄路徑」。手機問能不能使用位置時，請按允許。走訪時讓螢幕一直亮著，路線才會畫出來。'},
+ {p:'center',c:'#3f8f4f',t:'第二步：走到關卡',b:'地圖上有 8 個編號關卡。點一下關卡，再按「用 Google 地圖導航」，就會帶你們走過去。走到 45 公尺內會自動打卡。'},
+ {p:'camera',c:'#d94a74',t:'第三步：觀察、記錄、拍照',b:'打卡後勾選看到的重點，把事實和你們的解讀分開寫。按「拍照」會直接打開相機，拍好的照片馬上存進紀錄。'},
+ {p:'chest',c:'#d98a12',t:'第四步：沿路找線索',b:'關卡之間還藏著 12 個線索。經過時手機會震動，跳出「發現線索」。地圖上的線索雷達會告訴你們，最近的線索在哪個方向。'},
+ {p:'trophy',c:'#0e4f4c',t:'最後：交出偵探報告',b:'回來後到「偵探報告」頁，列出社區健康問題並排出優先順序，再下載紀錄交給老師。準備好了嗎？出發吧！'}
+];
+const CRIT=[['sev','嚴重性'],['num','影響人數'],['chg','可改變性'],['care','社區關心度']];
+const O={lat:22.97575,lng:120.2157};
+const $=s=>document.querySelector(s);
+const D='rgba(0,0,0,.32)';
+const ICON={
+center:`<path d="M6 22L24 8l18 14v20H6z" fill="currentColor"/><rect x="19" y="28" width="10" height="14" fill="${D}"/><path d="M24 9V2h10l-3 3 3 3H24" fill="currentColor"/>`,
+park:`<circle cx="19" cy="17" r="11" fill="currentColor"/><circle cx="30" cy="21" r="9" fill="currentColor"/><rect x="22" y="24" width="4" height="17" fill="currentColor"/><path d="M6 42h36" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`,
+med:`<rect x="6" y="6" width="36" height="36" rx="10" fill="currentColor"/><path d="M24 14v20M14 24h20" stroke="${D}" stroke-width="7" stroke-linecap="round"/>`,
+market:`<path d="M7 6h34l4 12H3z" fill="currentColor"/><path d="M3 18q3.5 5 7 0 3.5 5 7 0 3.5 5 7 0 3.5 5 7 0 3.5 5 7 0 3.5 5 7 0z" fill="currentColor"/><rect x="8" y="24" width="32" height="18" rx="2" fill="currentColor" opacity=".6"/><circle cx="18" cy="33" r="4.5" fill="currentColor"/><circle cx="30" cy="33" r="4.5" fill="currentColor"/>`,
+temple:`<path d="M1 21q11-2 15-11h16q4 9 15 11z" fill="currentColor"/><rect x="9" y="23" width="30" height="19" fill="currentColor"/><rect x="19" y="29" width="10" height="13" fill="${D}"/><circle cx="24" cy="6" r="3.5" fill="currentColor"/><circle cx="14" cy="30" r="2.5" fill="${D}"/><circle cx="34" cy="30" r="2.5" fill="${D}"/>`,
+road:`<rect x="16" y="3" width="16" height="31" rx="6" fill="currentColor"/><circle cx="24" cy="11" r="3.8" fill="${D}"/><circle cx="24" cy="19" r="3.8" fill="${D}"/><circle cx="24" cy="27" r="3.8" fill="${D}"/><rect x="22" y="34" width="4" height="11" fill="currentColor"/>`,
+rail:`<rect x="10" y="4" width="28" height="30" rx="8" fill="currentColor"/><rect x="15" y="10" width="18" height="10" rx="2" fill="${D}"/><circle cx="17" cy="27" r="2.8" fill="${D}"/><circle cx="31" cy="27" r="2.8" fill="${D}"/><path d="M15 44l5-9M33 44l-5-9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`,
+school:`<path d="M24 6L2 16l22 10 22-10z" fill="currentColor"/><path d="M10 22v10c0 4 6 8 14 8s14-4 14-8V22l-14 6z" fill="currentColor"/><path d="M42 17v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
+drop:`<path d="M24 4C16 16 10 23 10 30a14 14 0 0028 0c0-7-6-14-14-26z" fill="currentColor"/><path d="M18 30a6 6 0 006 6" stroke="${D}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+wheel:`<circle cx="20" cy="8" r="4.5" fill="currentColor"/><path d="M20 15v11h12l5 12" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 22a12 12 0 1018 14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>`,
+aed:`<path d="M24 42S5 30 5 17a10 10 0 0119-4 10 10 0 0119 4c0 13-19 25-19 25z" fill="currentColor"/><path d="M27 11l-8 14h7l-3 11 9-16h-7z" fill="${D}"/>`,
+bench:`<rect x="6" y="12" width="36" height="7" rx="2" fill="currentColor"/><rect x="3" y="23" width="42" height="7" rx="2" fill="currentColor"/><path d="M10 30v12M38 30v12" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>`,
+shop:`<path d="M6 6h36v10H6z" fill="currentColor"/><rect x="8" y="18" width="32" height="24" fill="currentColor" opacity=".6"/><rect x="13" y="23" width="22" height="11" rx="2" fill="currentColor"/><path d="M17 28h14" stroke="${D}" stroke-width="3"/>`,
+lamp:`<path d="M15 44V13q0-7 8-7h9" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M27 8h14l-3 7H30z" fill="currentColor"/><path d="M34 19l-4 8M34 19l4 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M8 44h14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`,
+voice:`<path d="M6 7h36v25H21l-11 9v-9H6z" fill="currentColor" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="${D}"/><circle cx="24" cy="20" r="3" fill="${D}"/><circle cx="33" cy="20" r="3" fill="${D}"/>`,
+chart:`<rect x="5" y="26" width="10" height="16" rx="2" fill="currentColor"/><rect x="19" y="15" width="10" height="27" rx="2" fill="currentColor"/><rect x="33" y="5" width="10" height="37" rx="2" fill="currentColor"/>`,
+mega:`<path d="M5 18h9l21-11v34L14 30H5z" fill="currentColor"/><path d="M14 30l4 12h6l-3-12" fill="currentColor"/><path d="M39 17q5 7 0 14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>`,
+build:`<path d="M24 4l14 35H10z" fill="currentColor"/><path d="M16.5 27h15M19.5 19h9" stroke="${D}" stroke-width="4"/><rect x="5" y="39" width="38" height="6" rx="2" fill="currentColor"/>`,
+star:`<path d="M24 3l6.5 13.5L45 18.5 34.5 29l2.5 15L24 37l-13 7 2.5-15L3 18.5l14.5-2z" fill="currentColor"/>`,
+trophy:`<path d="M13 5h22v13a11 11 0 01-22 0z" fill="currentColor"/><path d="M13 9H5q0 11 10 12M35 9h8q0 11-10 12" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x="21" y="28" width="6" height="8" fill="currentColor"/><rect x="13" y="36" width="22" height="7" rx="2" fill="currentColor"/>`,
+camera:`<rect x="4" y="14" width="40" height="28" rx="6" fill="currentColor"/><path d="M16 14l4-7h8l4 7z" fill="currentColor"/><circle cx="24" cy="28" r="9" fill="${D}"/><circle cx="24" cy="28" r="4.5" fill="currentColor"/>`,
+chest:`<path d="M6 21q0-13 18-13t18 13z" fill="currentColor"/><rect x="6" y="21" width="36" height="21" rx="3" fill="currentColor"/><path d="M6 25h36" stroke="${D}" stroke-width="3"/><rect x="20" y="21" width="8" height="10" rx="2" fill="${D}"/>`,
+arrow:`<path d="M24 4l12 30-12-7-12 7z" fill="#f6b93b"/>`,
+pin:`<path d="M24 3a15 15 0 0115 15c0 12-15 27-15 27S9 30 9 18A15 15 0 0124 3z" fill="currentColor"/><circle cx="24" cy="18" r="6" fill="${D}"/>`
+};
+const ic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICON[k]||ICON.star}</svg>`;
+const STI={s1:'center',s2:'park',s3:'med',s4:'market',s5:'temple',s6:'road',s7:'rail',s8:'school'};
+const RMI={r1:'drop',r2:'wheel',r3:'aed',r4:'bench',r5:'shop',r6:'lamp',r7:'voice',r8:'chart',r9:'mega',r10:'build'};
+const SYSC={'社區核心':'#d9482b','物理環境':'#3f8f4f','健康與社會服務':'#d94a74','經濟':'#d98a12','交通與安全':'#2f6fd0','政治與政府':'#7a4fc0','溝通':'#11908d','教育':'#b8621a','休閒娛樂':'#5d9a1a'};
+const BI={'社區核心':'chart','物理環境':'park','健康與社會服務':'med','經濟':'market','交通與安全':'road','政治與政府':'center','溝通':'mega','教育':'school','休閒娛樂':'bench'};
+const scol=s=>SYSC[s.sys[0]];
+const tags=a=>a.map(x=>`<span class="tag" style="--c:${SYSC[x]}">${x}</span>`).join('');
+const covered=x=>ST.some(s=>s.sys.includes(x)&&stDone(s.id))||RM.some(r=>r.sys===x&&rmDone(r.id))||CL.some(c=>c.sys===x&&clDone(c.id));
+const MAXP=570,LEVELS=[[0,'見習偵探'],[110,'社區觀察員'],[250,'社區偵探'],[400,'資深偵探'],[530,'社區守護者']];
+function level(p){let k=0;LEVELS.forEach((l,i)=>{if(p>=l[0])k=i});return k}
+function badgesHTML(){return SYS.map(x=>{const ok=covered(x);return `<div class="bdg${ok?' ok':''}" style="--c:${SYSC[x]}"><span>${ic(BI[x])}</span>${x}<small>${ok?'已評估':'待補'}</small></div>`}).join('')}
+function paintBadges(el,cnt){const b=$(el);if(!b)return;b.innerHTML=badgesHTML();$(cnt).textContent=SYS.filter(covered).length+' / '+SYS.length}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank=()=>({v:1,group:'',members:'',startedAt:null,track:[],sim:false,rec:false,guided:false,ck:{},en:{},rm:{},cl:{},dx:[{},{},{}],up:{},upTo:''});
+let S=load(), watchId=null, wake=null, last=null, demoTimer=null, gpsBlocked=false, cur='start', curStation=null;
+
+function load(){try{const t=localStorage.getItem(KEY);if(t)return Object.assign(blank(),JSON.parse(t))}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('手機儲存空間不足，請先匯出紀錄或刪除幾張照片');return false}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function proj(lat,lng){return [(lng-O.lng)*Math.cos(O.lat*Math.PI/180)*111320,(O.lat-lat)*110540]}
+function segDist(p,a,b){const P=proj(p.lat,p.lng),A=proj(a[0],a[1]),B=proj(b[0],b[1]);const dx=B[0]-A[0],dy=B[1]-A[1];let t=((P[0]-A[0])*dx+(P[1]-A[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(P[0]-A[0]-t*dx,P[1]-A[1]-t*dy)}
+function trackLen(){let d=0;for(let i=1;i<S.track.length;i++)d+=dist(S.track[i-1],S.track[i]);return d}
+function sidesCovered(){const c=[0,0,0,0];if(S.sim)return c;for(const p of S.track)for(let i=0;i<4;i++)if(!c[i]&&segDist(p,BD[i],BD[(i+1)%4])<=35)c[i]=1;return c}
+function entry(id){return S.en[id]||(S.en[id]={checks:[],seen:'',think:'',good:'',need:'',photos:[]})}
+function stDone(id){const e=S.en[id];return !!(e&&e.checks.length>=3&&e.seen.trim().length>=20&&e.think.trim().length>=10)}
+function rmDone(id){const r=S.rm[id];if(!r)return false;if(id==='r8')return !!(r.pop&&r.month);return (r.note||'').trim().length>=10}
+function dxDone(d){return d.p&&d.p.trim()&&CRIT.every(c=>d[c[0]])}
+function points(){let p=0;for(const s of ST){const c=S.ck[s.id];if(c&&c.mode==='gps')p+=10;else if(c&&c.mode==='manual')p+=5;if(stDone(s.id))p+=20;if(S.en[s.id]&&S.en[s.id].photos.length)p+=5}for(const r of RM)if(rmDone(r.id))p+=10;p+=sidesCovered().reduce((a,b)=>a+b,0)*10;for(const d of S.dx)if(dxDone(d))p+=10;return p+clPts()}
+function fmtTime(ms){const m=Math.round(ms/60000);return m<60?m+' 分':Math.floor(m/60)+' 時 '+(m%60)+' 分'}
+
+
+function mascot(prop,c){return `<svg class="gart" viewBox="0 0 240 190" role="img" aria-label="偵探小福"><ellipse cx="112" cy="178" rx="64" ry="9" fill="rgba(0,0,0,.13)"/><g class="masc">
+<path d="M46 134c0-48 28-80 64-80s64 32 64 80c0 24-29 38-64 38s-64-14-64-38z" fill="#fffaf0" stroke="#17302e" stroke-width="5"/>
+<path d="M60 146c12 12 30 18 50 18" fill="none" stroke="#eadfca" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="76" cy="132" rx="11" ry="6.5" fill="#f7a1a1"/><ellipse cx="144" cy="132" rx="11" ry="6.5" fill="#f7a1a1"/>
+<circle cx="88" cy="115" r="7.5" fill="#17302e"/><circle cx="132" cy="115" r="7.5" fill="#17302e"/><circle cx="90.6" cy="112.4" r="2.6" fill="#fff"/><circle cx="134.6" cy="112.4" r="2.6" fill="#fff"/>
+<path d="M101 128q9 9 18 0" fill="none" stroke="#17302e" stroke-width="4" stroke-linecap="round"/>
+<path d="M56 89q54-64 108 0z" fill="#b5793c" stroke="#17302e" stroke-width="5" stroke-linejoin="round"/>
+<path d="M80 72h60M70 81h80M96 62v26M124 62v26" stroke="#8a5a2b" stroke-width="3" opacity=".55"/>
+<path d="M44 91q66-17 132 0" fill="none" stroke="#17302e" stroke-width="10" stroke-linecap="round"/><path d="M48 90q62-15 124 0" fill="none" stroke="#9a6532" stroke-width="5" stroke-linecap="round"/>
+<circle cx="110" cy="57" r="6.5" fill="#d9482b" stroke="#17302e" stroke-width="3"/>
+<path d="M168 134q12-2 16-14" fill="none" stroke="#17302e" stroke-width="5" stroke-linecap="round"/>
+<path d="M186 108l-9 13" stroke="#17302e" stroke-width="8" stroke-linecap="round"/><circle cx="198" cy="92" r="20" fill="rgba(190,225,255,.75)" stroke="#17302e" stroke-width="6"/><path d="M189 84q5-6 12-5" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M52 134q-12 0-14-12" fill="none" stroke="#17302e" stroke-width="5" stroke-linecap="round"/></g>
+${prop?`<g><circle cx="38" cy="48" r="34" fill="${c}" stroke="#fff" stroke-width="5"/><svg x="15" y="25" width="46" height="46" viewBox="0 0 48 48" style="color:#fff">${ICON[prop]}</svg></g>`:''}</svg>`}
+
+const UPK='dafu-upload',MODE={gps:'定位',manual:'手動'};
+function upCfg(){try{return JSON.parse(localStorage.getItem(UPK)||'{}')}catch(e){return {}}}
+function setUp(c){try{localStorage.setItem(UPK,JSON.stringify(c))}catch(e){}}
+function okUrl(u){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(u||'').trim())}
+function readHash(){try{const h=new URLSearchParams(location.hash.slice(1));const u=h.get('up');if(u&&okUrl(u)){setUp({url:u.trim(),code:(h.get('code')||'').trim()});history.replaceState(null,'',location.pathname+location.search)}}catch(e){}}
+function sig(o){const t=JSON.stringify(o);let h=5381;for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36)+'.'+t.length}
+function upItems(){const it=[],base={group:S.group,members:S.members};
+  for(const s of ST){let c=S.ck[s.id];if(c&&c.mode==='demo')c=null;const e=S.en[s.id];const has=e&&(e.checks.length||e.seen||e.think||e.good||e.need||e.photos.length);if(!c&&!has)continue;
+    it.push({key:s.id,label:`第 ${s.n} 關 ${s.name}`,body:{...base,kind:'item',type:'關卡',id:s.id,label:`第${s.n}關 ${s.name.replace(/（.*）/,'')}`,sys:s.sys,mode:c?MODE[c.mode]:'未打卡',arrive:c?c.t:null,lat:c?c.lat:null,lng:c?c.lng:null,checks:e?e.checks.map(j=>s.checks[j]).join('；'):'',seen:e?e.seen:'',think:e?e.think:'',good:e?e.good:'',need:e?e.need:'',photos:e?e.photos:[]}})}
+  for(const c of CL){const v=S.cl[c.id];if(!v||v.mode==='demo')continue;
+    it.push({key:c.id,label:'線索 '+c.name,body:{...base,kind:'item',type:'沿路線索',id:c.id,label:'線索 '+c.name,sys:[c.sys],mode:'定位',arrive:v.t,lat:v.lat,lng:v.lng,note:v.note||'',photos:v.photo?[v.photo]:[]}})}
+  for(const r of RM){const v=S.rm[r.id];if(!v)continue;const note=r.pop?(v.pop?`人口 ${v.pop}，戶數 ${v.hh||'未填'}，65 歲以上 ${v.old||'未填'}%，資料月份 ${v.month||'未填'}`:''):(v.note||'');if(!note.trim())continue;
+    it.push({key:r.id,label:'隨走任務 '+r.name,body:{...base,kind:'item',type:'隨走任務',id:r.id,label:r.name,sys:[r.sys],mode:'',arrive:v.t||null,lat:v.lat||null,lng:v.lng||null,note,photos:[]}})}
+  it.push({key:'final',label:'偵探報告與路徑',body:{...base,kind:'final',report:reportText(),gpx:S.track.length>1&&!S.sim?gpx():'',json:JSON.stringify(lite())}});
+  return it}
+let upBusy=false;
+function upMsg(m,warn){const el=$('#upmsg');if(el&&cur==='report'){el.textContent=m;el.style.color=warn?'var(--acc)':''}else toast(m)}
+async function upload(only){if(upBusy)return;const cfg=upCfg();
+  if(gpsBlocked){upMsg('claude.ai 預覽不能上傳。請用老師給的網址打開遊戲再上傳。',true);return}
+  if(!okUrl(cfg.url)||!cfg.code){upMsg('還沒有上傳設定。請到「偵探報告」頁填入老師給的上傳網址和班級代碼。',true);return}
+  if(S.upTo!==cfg.url){S.up={};S.upTo=cfg.url}
+  let items=upItems();if(only)items=items.filter(x=>x.key===only);
+  const todo=items.filter(x=>S.up[x.key]!==sig(x.body));
+  if(!todo.length){upMsg(only?'這一關已經上傳過，沒有新的內容。':'全部都上傳過了，沒有新的內容。');return}
+  upBusy=true;let n=0,fail=null;const b=$('#upall');if(b)b.disabled=true;
+  for(const x of todo){upMsg(`上傳中 ${n+1} / ${todo.length}：${x.label}`);
+    try{const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({...x.body,code:cfg.code})});const j=await r.json();if(!j.ok){fail=j.error||'老師的雲端沒有收下';break}S.up[x.key]=sig(x.body);save();n++}
+    catch(e){fail='連不上老師的雲端。請確認網路，或請老師確認上傳網址。';break}}
+  upBusy=false;if(b)b.disabled=false;
+  upMsg(fail?`已上傳 ${n} 項，「${todo[n].label}」沒有成功：${fail}`:(only?'這一關已上傳到老師的雲端。':`上傳完成，共 ${n} 項。`),!!fail);if(cur==='report')renderUp()}
+function renderUp(){const c=upCfg(),ok=okUrl(c.url)&&c.code;const edit=$('#upset').dataset.edit==='1';
+  $('#upset').hidden=ok&&!edit;$('#upready').hidden=!(ok&&!edit);$('#upedit').hidden=!(ok&&!edit);
+  if(ok)$('#upready').textContent='已設定好老師的上傳網址。';$('#upurl').value=c.url||'';$('#upcode').value=c.code||'';
+  if(gpsBlocked&&!$('#upmsg').textContent)$('#upmsg').textContent='提醒：claude.ai 預覽不能上傳，正式走訪時請用老師給的網址。'}
+let gi=0;
+function openGuide(i){gi=i;const g=GUIDE[i],m=$('#guide');m.hidden=false;const last=i===GUIDE.length-1;
+  m.innerHTML=`<div class="sheet"><button class="skip" id="gskip">略過</button>${mascot(g.p,g.c)}<h2 id="gt">${esc(g.t)}</h2><p class="gtxt">${esc(g.b)}</p><div class="dots" aria-hidden="true">${GUIDE.map((x,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="gbtns">${i?'<button class="b" id="gprev">上一步</button>':''}<button class="b pri" id="gnext">${last?'開始任務':'下一步'}</button></div><p class="mute" style="text-align:center;margin:8px 0 0">${i+1} / ${GUIDE.length}</p></div>`;
+  $('#gnext').onclick=()=>last?closeGuide():openGuide(i+1);const pv=$('#gprev');if(pv)pv.onclick=()=>openGuide(i-1);$('#gskip').onclick=closeGuide;$('#gnext').focus()}
+function closeGuide(){$('#guide').hidden=true;$('#guide').innerHTML='';if(!S.guided){S.guided=true;save()}const h=$('#howto');if(h&&cur==='map')h.focus()}
+function clDone(id){const c=S.cl[id];return !!(c&&c.mode!=='demo'&&(((c.note||'').trim().length>=5)||c.photo))}
+function clPts(){let p=0;for(const k in S.cl){const c=S.cl[k];if(c.mode==='demo')continue;p+=5;if(clDone(k))p+=5}return p}
+function dropDemo(){for(const k in S.ck)if(S.ck[k].mode==='demo')delete S.ck[k];for(const k in S.cl)if(S.cl[k].mode==='demo')delete S.cl[k]}
+let clQ=[],clOpen=null;
+function sniff(lat,lng,t,mode){for(const c of CL){if(S.cl[c.id])continue;if(dist(c,{lat,lng})<=35){S.cl[c.id]={t,mode,lat:+lat.toFixed(6),lng:+lng.toFixed(6),note:'',photo:null};save();
+  if(mode==='demo'){toast('示範發現線索：'+c.name);continue}
+  try{navigator.vibrate&&navigator.vibrate([150,80,150,80,250])}catch(e){}
+  if(clOpen)clQ.push(c.id);else openClue(c.id,true);header()}}}
+function openClue(id,fresh){const c=CL.find(x=>x.id===id),v=S.cl[id];if(!c||!v)return;clOpen=id;const m=$('#clue');m.hidden=false;const demo=v.mode==='demo';
+  m.innerHTML=`<div class="sheet" style="--c:${SYSC[c.sys]}">${mascot('chest','#d98a12')}<div class="ctr">${fresh?'<span class="cbadge">發現線索！+5 分</span>':''}<h2 id="clt">${esc(c.name)}</h2>${tags([c.sys])}</div>
+  <div class="q" style="margin-top:18px"><span>偵探線索</span>${esc(c.h)}</div>
+  ${demo?'<p class="mute">這是示範路線找到的線索，不會計分，也不能填寫。</p>':`<label for="cl-n">你們發現了什麼？（寫下或拍照，再加 5 分）</label><textarea id="cl-n" style="min-height:70px">${esc(v.note)}</textarea>
+  <span class="lbl">照片（1 張，不拍可辨識的臉）</span><div class="row"><label class="b" for="cl-cam">${ic('camera')}拍照</label><label class="b" for="cl-ph">從相簿選</label></div>
+  <input id="cl-cam" class="vh" type="file" accept="image/*" capture="environment"><input id="cl-ph" class="vh" type="file" accept="image/*"><div class="thumbs" id="clth"></div>`}
+  <div class="gbtns" style="margin-top:14px">${demo?'':'<button class="b" id="cl-later">等一下再寫</button>'}<button class="b pri" id="cl-ok">${demo?'關閉':'記下線索'}</button></div></div>`;
+  const th=()=>{const b=$('#clth');if(!b)return;b.innerHTML='';if(v.photo){const fg=document.createElement('figure');const im=document.createElement('img');im.src=v.photo.d;im.alt='線索照片';const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','刪除這張照片');x.onclick=()=>{v.photo=null;save();th();header()};fg.append(im,x);b.append(fg)}};th();
+  const n=$('#cl-n');if(n)n.oninput=()=>{v.note=n.value;save();header()};
+  for(const k of ['#cl-cam','#cl-ph']){const inp=$(k);if(inp)inp.onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;try{const old=v.photo;v.photo={d:await shrink(f),t:Date.now(),lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null};if(!save()){v.photo=old;return}th();header();toast('照片已存進線索紀錄')}catch(e){toast('這張照片讀不到，請換一張')}}}
+  $('#cl-ok').onclick=closeClue;const lt=$('#cl-later');if(lt)lt.onclick=closeClue;$('#cl-ok').focus()}
+function closeClue(){$('#clue').hidden=true;$('#clue').innerHTML='';clOpen=null;if(cur==='map')renderMap();if(cur==='roam')renderRoam();if(clQ.length)setTimeout(()=>openClue(clQ.shift(),true),400)}
+const DIRS=['北','東北','東','東南','南','西南','西','西北'];
+function bearing(a,b){const y=(b.lng-a.lng)*Math.cos(a.lat*Math.PI/180),x=b.lat-a.lat;return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function radar(){const el=$('#radar');if(!el)return;const left=CL.filter(c=>!S.cl[c.id]);const found=CL.length-left.length;
+  const icon=(deg)=>`<span class="rd"><svg viewBox="0 0 48 48" aria-hidden="true" style="transform:rotate(${deg}deg)">${ICON.arrow}</svg></span>`;
+  if(!left.length){el.innerHTML=`<span class="rd"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:#f6b93b">${ICON.chest}</svg></span><span><b>線索雷達</b>12 個線索全部找到了，太厲害了！</span>`;return}
+  if(!last||S.sim||watchId===null){el.innerHTML=`<span class="rd"><svg viewBox="0 0 48 48" aria-hidden="true" style="color:#f6b93b">${ICON.chest}</svg></span><span><b>線索雷達　已找到 ${found} / ${CL.length}</b>${gpsBlocked?'這個頁面不能定位，雷達要在 https 網址的版本才會啟動。':'開始記錄路徑後，雷達會指出最近的線索在哪個方向。'}</span>`;return}
+  let best=null,bd=1e9;for(const c of left){const d=dist(c,last);if(d<bd){bd=d;best=c}}
+  const deg=bearing(last,best);const dir=DIRS[Math.round(deg/45)%8];const m=bd<60?'就在附近，仔細看看四周！':`往${dir}方約 ${Math.max(10,Math.round(bd/10)*10)} 公尺`;
+  el.innerHTML=icon(deg)+`<span><b>線索雷達　已找到 ${found} / ${CL.length}</b>最近的線索${m}</span>`}
+let seen=null,prevP=null,cq=[],cbusy=false;
+function header(){const h=$('#hd');if(!S.group){h.innerHTML='';seen=null;prevP=null;return}
+  if(!$('#hpt'))h.innerHTML='<div class="hud"><span class="lv" id="hlv"></span><span class="pts"><b id="hpt"></b> 分</span></div><div class="bar"><i id="hbar"></i></div><div class="nx" id="hnx"></div>';
+  const p=points(),k=level(p),nx=LEVELS[k+1];
+  $('#hlv').textContent=S.group+'・'+LEVELS[k][1];$('#hpt').textContent=p;
+  $('#hbar').style.width=Math.min(100,p/MAXP*100).toFixed(1)+'%';
+  $('#hnx').textContent=nx?`再 ${nx[0]-p} 分升級為「${nx[1]}」`:'最高等級，社區守護者！';
+  if(prevP!==null&&p>prevP){const b=$('#hpt');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const f=document.createElement('span');f.className='fp';f.textContent='+'+(p-prevP);b.parentNode.append(f);setTimeout(()=>f.remove(),1300)}
+  prevP=p;track(k)}
+function track(k){const now=[];
+  for(const s of ST){const c=S.ck[s.id];if(c&&c.mode!=='demo')now.push(['ck:'+s.id,{icon:STI[s.id],c:scol(s),t:`抵達第 ${s.n} 關`,sub:s.name,pt:c.mode==='gps'?'+10':'+5'}]);if(stDone(s.id))now.push(['st:'+s.id,{icon:'star',c:scol(s),t:`第 ${s.n} 關破案！`,sub:s.name+' 紀錄完成',pt:'+20'}])}
+  for(const r of RM)if(rmDone(r.id))now.push(['rm:'+r.id,{icon:RMI[r.id],c:SYSC[r.sys],t:'隨走任務完成',sub:r.name,pt:'+10'}]);
+  for(const x of SYS)if(covered(x))now.push(['b:'+x,{icon:BI[x],c:SYSC[x],t:'獲得徽章',sub:x}]);
+  for(let i=1;i<=k;i++)now.push(['lv:'+i,{icon:'trophy',c:'#0e4f4c',t:'升級！',sub:'你們現在是「'+LEVELS[i][1]+'」'}]);
+  if(!seen){seen=new Set(now.map(x=>x[0]));return}
+  for(const [key,v] of now)if(!seen.has(key)){seen.add(key);cq.push(v)}
+  if(!cbusy)nextCele()}
+function nextCele(){const v=cq.shift();const el=$('#cele');if(!v){cbusy=false;el.classList.remove('on');el.innerHTML='';return}cbusy=true;
+  const cols=['#f6b93b','#d9482b','#2f6fd0','#3f8f4f','#d94a74','#11908d'];let cf='';
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<26;i++)cf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`;
+  el.innerHTML=cf+`<div class="cc" style="--c:${v.c}"><div class="ci">${ic(v.icon)}</div><b>${esc(v.t)}</b><span>${esc(v.sub)}</span>${v.pt?`<em>${v.pt}</em>`:''}</div>`;
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  setTimeout(nextCele,cq.length?1700:2300)}
+function show(v){cur=v;for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='v-'+v;$('#nav').hidden=v==='start';for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',String(b.dataset.v===v||(v==='station'&&b.dataset.v==='map')));if(v==='map')renderMap();if(v==='roam')renderRoam();if(v==='report')renderReport();header();window.scrollTo(0,0)}
+
+function drawMap(svg,live){
+  const pts=BD.map(p=>proj(p[0],p[1])).concat(ST.map(s=>proj(s.lat,s.lng)));
+  const tr=S.track.filter(p=>dist(p,O)<700);
+  for(const p of tr)pts.push(proj(p.lat,p.lng));
+  if(live&&last&&dist(last,O)<700)pts.push(proj(last.lat,last.lng));
+  let x0=Math.min(...pts.map(p=>p[0]))-45,x1=Math.max(...pts.map(p=>p[0]))+45,y0=Math.min(...pts.map(p=>p[1]))-45,y1=Math.max(...pts.map(p=>p[1]))+45;
+  svg.setAttribute('viewBox',`${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1-x0).toFixed(1)} ${(y1-y0).toFixed(1)}`);
+  const poly=BD.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let h=`<polygon class="bd" points="${poly}"/>`;
+  for(let i=0;i<4;i++){const a=proj(BD[i][0],BD[i][1]),b=proj(BD[(i+1)%4][0],BD[(i+1)%4][1]);const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;const off=[[0,-12],[14,0],[0,22],[-14,0]][i];const vert=i%2===1;h+=`<text class="side" x="${(mx+off[0]).toFixed(1)}" y="${(my+off[1]).toFixed(1)}" text-anchor="middle" ${vert?`transform="rotate(${i===1?90:-90} ${(mx+off[0]).toFixed(1)} ${(my+off[1]).toFixed(1)})"`:''}>${SIDES[i]}</text>`}
+  if(S.track.length>1)h+=`<polyline class="trk${S.sim?' sim':''}" points="${tr.map(p=>proj(p.lat,p.lng).map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`;
+  for(const s of ST){const [x,y]=proj(s.lat,s.lng);h+=`<g class="pin${S.ck[s.id]?' ok':''}" style="--c:${scol(s)}" data-id="${s.id}" tabindex="0" role="button" aria-label="第 ${s.n} 關 ${esc(s.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="13"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${s.n}</text></g>`}
+  for(const c of CL){if(!S.cl[c.id])continue;const [x,y]=proj(c.lat,c.lng);h+=`<g class="cpin" data-cl="${c.id}" tabindex="0" role="button" aria-label="線索 ${esc(c.name)}"><rect x="${(x-9).toFixed(1)}" y="${(y-9).toFixed(1)}" width="18" height="18" rx="4"/></g>`}
+  if(live&&last&&dist(last,O)<700){const [x,y]=proj(last.lat,last.lng);h+=`<circle class="acc" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.min(last.acc||10,60)}"/><circle class="me" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7"/>`}
+  svg.innerHTML=h;
+}
+
+const TILE='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+let tiles=null,LM=null,LR=null;
+function probeTiles(){try{const im=new Image();const to=setTimeout(()=>{if(tiles===null){tiles=false;afterProbe()}},8000);im.onload=()=>{clearTimeout(to);tiles=true;afterProbe()};im.onerror=()=>{clearTimeout(to);tiles=false;afterProbe()};im.src=TILE.replace('{z}','16').replace('{x}','54652').replace('{y}','28468')}catch(e){tiles=false}}
+function afterProbe(){if(cur==='map')renderMap();if(cur==='report')renderReport()}
+function realMap(){return tiles===true&&!!window.L}
+function pinIcon(s){return L.divIcon({className:'lnum'+(S.ck[s.id]?' ok':''),html:`<b style="--c:${scol(s)}"><i>${s.n}</i></b>`,iconSize:[34,34],iconAnchor:[17,41]})}
+function clIcon(){return L.divIcon({className:'lclue',html:`<b>${ic('chest')}</b>`,iconSize:[30,30],iconAnchor:[15,15]})}
+function mkL(el){
+  const m=L.map(el,{zoomSnap:.5,maxZoom:19});
+  L.tileLayer(TILE,{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 貢獻者'}).addTo(m);
+  const g={m,pins:{},cl:{},me:null,acc:null};
+  L.polygon(BD,{color:'#c8371e',weight:3,dashArray:'10 6',fillColor:'#c8371e',fillOpacity:.06,interactive:false}).addTo(m);
+  g.trk=L.polyline([],{color:'#1f3fbf',weight:5,opacity:.85,lineCap:'round',lineJoin:'round',interactive:false}).addTo(m);
+  for(const s of ST){g.pins[s.id]=L.marker([s.lat,s.lng],{icon:pinIcon(s),title:`第 ${s.n} 關 ${s.name}`,keyboard:true}).addTo(m).on('click',()=>openStation(s.id))}
+  m.fitBounds(BD,{padding:[24,24]});
+  return g;
+}
+function lUpdate(g,live){
+  g.trk.setLatLngs(S.track.map(p=>[p.lat,p.lng]));g.trk.setStyle({dashArray:S.sim?'2 9':null});
+  for(const s of ST){const ok=!!S.ck[s.id];if(g.pins[s.id]._ok!==ok){g.pins[s.id]._ok=ok;g.pins[s.id].setIcon(pinIcon(s))}}
+  for(const c of CL){const f=!!S.cl[c.id];if(f&&!g.cl[c.id])g.cl[c.id]=L.marker([c.lat,c.lng],{icon:clIcon(),title:'線索：'+c.name,keyboard:true}).addTo(g.m).on('click',()=>openClue(c.id));else if(!f&&g.cl[c.id]){g.cl[c.id].remove();delete g.cl[c.id]}}
+  if(live&&last){const ll=[last.lat,last.lng];if(!g.me){g.acc=L.circle(ll,{radius:Math.min(last.acc||10,60),stroke:false,fillColor:'#1f6feb',fillOpacity:.15,interactive:false}).addTo(g.m);g.me=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1f6feb',fillOpacity:1,interactive:false}).addTo(g.m)}else{g.me.setLatLng(ll);g.acc.setLatLng(ll);g.acc.setRadius(Math.min(last.acc||10,60))}}
+  else if(g.me){g.me.remove();g.acc.remove();g.me=g.acc=null}
+}
+function noteFor(id){const n=$(id);if(!n)return;if(tiles===false){n.hidden=false;n.textContent='這裡載入不了街道底圖（claude.ai 預覽不允許）。網頁放到 https 網站後，這張圖會換成真實的街道地圖。'}else n.hidden=true}
+function paintMain(){
+  if(realMap()){$('#map').hidden=true;$('#lmap').hidden=false;if(!LM)LM=mkL($('#lmap'));else LM.m.invalidateSize();lUpdate(LM,true)}
+  else{$('#lmap').hidden=true;$('#map').hidden=false;drawMap($('#map'),true)}
+  noteFor('#mapnote');
+}
+function paintReport(){
+  if(realMap()){$('#rmap').hidden=true;$('#lrmap').hidden=false;const first=!LR;if(!LR)LR=mkL($('#lrmap'));else LR.m.invalidateSize();lUpdate(LR,false);if(first&&S.track.length>1)LR.m.fitBounds(L.latLngBounds(BD).extend(LR.trk.getBounds()),{padding:[24,24]})}
+  else{$('#lrmap').hidden=true;$('#rmap').hidden=false;drawMap($('#rmap'),false)}
+}
+function statsHTML(){const sc=sidesCovered();const dur=S.track.length>1?S.track[S.track.length-1].t-S.track[0].t:0;const n=ST.filter(s=>S.ck[s.id]).length;return [[`${(trackLen()/1000).toFixed(2)} 公里`,S.sim?'示範距離':'走訪距離'],[fmtTime(dur),'走訪時間'],[`${n} / 8`,'已抵達關卡'],[`${sc.reduce((a,b)=>a+b,0)} / 4`,'走過的里界'],[`${S.track.length}`,'路徑點數']].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}
+function renderMap(){
+  paintMain();$('#stats').innerHTML=statsHTML();
+  $('#rec').hidden=S.rec&&watchId!==null;$('#rec').textContent=S.track.length&&!S.sim?'繼續記錄路徑':'開始記錄路徑';
+  $('#pause').hidden=!(watchId!==null);$('#demo').hidden=!gpsBlocked&&!S.sim;$('#demo').textContent=S.sim?'清除示範路線':'示範路線';
+  $('#slist').innerHTML=ST.map(s=>{const c=S.ck[s.id];const st=c?(c.mode==='gps'?'已抵達（定位）':c.mode==='manual'?'已抵達（手動）':'示範抵達'):'尚未抵達，點我看任務';return `<button class="card${c?' ok':''}" data-id="${s.id}" style="--c:${scol(s)}"><span class="ico">${ic(STI[s.id])}<i>${s.n}</i></span><span class="ct"><b>${esc(s.name)}</b><span class="mute">${esc(s.where)}</span><span>${tags(s.sys)}</span><span class="state">${st}</span></span>${stDone(s.id)?'<span class="stamp">已破案</span>':''}</button>`}).join('');
+  paintBadges('#badges','#bcount');radar();
+  header();
+}
+function gpsMsg(m,warn){const g=$('#gpsmsg');g.textContent=m;g.className=warn?'warn':''}
+
+function startGPS(){
+  if(S.sim){stopDemo();S.track=[];S.sim=false;dropDemo()}
+  if(!('geolocation' in navigator)){blocked('這個瀏覽器不能定位。');return}
+  gpsMsg('正在取得定位，請到戶外空曠處…');
+  try{watchId=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}catch(e){blocked('這個頁面不能使用定位。');return}
+  if(!S.startedAt)S.startedAt=Date.now();S.rec=true;save();askWake();renderMap();
+}
+function stopGPS(){if(watchId!==null){try{navigator.geolocation.clearWatch(watchId)}catch(e){}}watchId=null;S.rec=false;save();if(wake){wake.release().catch(()=>{});wake=null}}
+function blocked(m){stopGPS();gpsBlocked=true;gpsMsg(m+' 可以在每個關卡按「我已到達」手動打卡，或按「示範路線」看看路徑紀錄的樣子。',true);if(cur==='map')renderMap()}
+function onErr(e){if(e&&e.code===1)blocked('定位權限被拒絕，或這個頁面不能使用定位（例如在 claude.ai 預覽中）。');else gpsMsg('暫時收不到定位訊號，正在重試…',true)}
+function onFix(p){
+  const lat=p.coords.latitude,lng=p.coords.longitude,acc=p.coords.accuracy,t=p.timestamp||Date.now();
+  last={lat,lng,acc,t};
+  if(acc>60){gpsMsg(`定位誤差約 ${Math.round(acc)} 公尺，等待更準的訊號…`,true);if(cur==='map')paintMain();return}
+  const l=S.track[S.track.length-1];
+  if(!l||dist(l,last)>=6||t-l.t>30000){S.track.push({lat:+lat.toFixed(6),lng:+lng.toFixed(6),t,acc:Math.round(acc)});save()}
+  arrive(lat,lng,t,'gps');sniff(lat,lng,t,'gps');
+  gpsMsg(`記錄中，定位誤差約 ${Math.round(acc)} 公尺。請保持螢幕亮著。`);
+  if(cur==='map'){paintMain();$('#stats').innerHTML=statsHTML();radar()}
+  if(cur==='station')renderDistance();
+  header();
+}
+function arrive(lat,lng,t,mode){for(const s of ST){if(S.ck[s.id])continue;if(dist(s,{lat,lng})<=45){S.ck[s.id]={t,mode,lat:+lat.toFixed(6),lng:+lng.toFixed(6)};save();if(mode==='demo')toast(`示範抵達第 ${s.n} 關：${s.name}`);if(cur==='map')renderMap();if(cur==='station'&&curStation===s.id)renderStation();header()}}}
+async function askWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watchId!==null)askWake()});
+
+function startDemo(){
+  stopGPS();S.track=[];S.sim=true;dropDemo();
+  const pts=[];for(let i=0;i<DEMO.length-1;i++){const a=ST.find(s=>s.id===DEMO[i]),b=ST.find(s=>s.id===DEMO[i+1]);const n=Math.max(2,Math.round(dist(a,b)/12));for(let k=0;k<n;k++){const f=k/n;pts.push({lat:a.lat+(b.lat-a.lat)*f,lng:a.lng+(b.lng-a.lng)*f})}}
+  const first=ST[0];pts.push({lat:first.lat,lng:first.lng});
+  let i=0,t=Date.now();gpsMsg('示範路線播放中。這不是真實定位，不會計分。');
+  demoTimer=setInterval(()=>{if(i>=pts.length){stopDemo();gpsMsg('示範結束。真實走訪時，路徑會像這樣一路畫出來。');renderMap();return}const p=pts[i++];t+=9000;S.track.push({lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),t,acc:8});last={lat:p.lat,lng:p.lng,acc:8,t};arrive(p.lat,p.lng,t,'demo');sniff(p.lat,p.lng,t,'demo');if(cur==='map'){paintMain();$('#stats').innerHTML=statsHTML()}},90);
+  renderMap();
+}
+function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null}save()}
+function clearDemo(){stopDemo();S.track=[];S.sim=false;last=null;dropDemo();save();gpsMsg('已清除示範路線。',false);renderMap()}
+
+function openStation(id){curStation=id;renderStation();show('station')}
+function renderDistance(){const el=$('#sdist');if(!el)return;const s=ST.find(x=>x.id===curStation);el.textContent=last?`距離這一關約 ${Math.round(dist(s,last))} 公尺`:'尚未取得你的位置'}
+function renderStation(){
+  const s=ST.find(x=>x.id===curStation),e=entry(s.id),c=S.ck[s.id],i=ST.indexOf(s),nx=ST[(i+1)%ST.length];
+  const st=c?(c.mode==='gps'?'已用定位打卡':c.mode==='manual'?'已手動打卡':'示範打卡'):'';
+  const lock=!c&&!gpsBlocked,dis=lock?'disabled':'';
+  const nav=`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking`;
+  $('#v-station').style.setProperty('--c',scol(s));
+  $('#v-station').innerHTML=`
+  <div class="row" style="justify-content:space-between"><button class="b" id="back">回地圖</button><span class="mute">第 ${s.n} 關，共 8 關</span></div>
+  <div class="shero"><div class="sico">${ic(STI[s.id])}</div><div><span class="sn">第 ${s.n} 關</span><h2>${esc(s.name)}</h2><p>${esc(s.where)}</p><div>${tags(s.sys)}</div></div></div>
+  <div class="q"><span>偵探提問</span>${esc(s.q)}</div>
+  <ol class="steps" id="steps"><li>抵達</li><li>觀察 3 項</li><li>記錄</li><li>照片</li></ol>
+  <div class="panel">
+    <div class="arrive">${c?`<b>${st}</b><span class="mute">${new Date(c.t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span>`:`<span id="sdist" class="mute"></span>${gpsBlocked?'<button class="b" id="manual">我已到達（手動打卡）</button>':''}`}</div>
+    <p><a class="b gm" href="${nav}" target="_blank" rel="noopener">${ic('pin')}用 Google 地圖導航到這一關</a></p>
+    <p class="mute">${gpsBlocked?'這個頁面無法定位，只能手動打卡（5 分）。正式走訪請用放在 https 網站的版本。':'開著路徑記錄，走到這一關 45 公尺內就會自動打卡（10 分）。不能手動打卡，抵達後才能填寫下面的紀錄。'}</p>
+  </div>
+  <div class="panel"><h3 style="margin-top:0">觀察重點（至少勾 3 項）</h3><div class="checks">${s.checks.map((k,j)=>`<label><input type="checkbox" data-j="${j}" ${e.checks.includes(j)?'checked':''} ${dis}><span>${esc(k)}</span></label>`).join('')}</div></div>
+  <div class="panel">
+    <label for="f-seen">我們看到的（客觀資料：數量、位置、時間、原話）</label><textarea id="f-seen" data-f="seen" ${dis}>${esc(e.seen)}</textarea>
+    <label for="f-think">我們的解讀（推論，要寫出根據）</label><textarea id="f-think" data-f="think" ${dis}>${esc(e.think)}</textarea>
+    <label for="f-good">社區優勢或資源</label><textarea id="f-good" data-f="good" ${dis} style="min-height:60px">${esc(e.good)}</textarea>
+    <label for="f-need">問題或需求</label><textarea id="f-need" data-f="need" ${dis} style="min-height:60px">${esc(e.need)}</textarea>
+    <span class="lbl">照片（最多 3 張，不拍可辨識的臉）</span>
+    <div class="row"><label class="b pri${lock?' off':''}" for="f-cam">${ic('camera')}拍照</label><label class="b${lock?' off':''}" for="f-ph">從相簿選</label></div>
+    <input id="f-cam" class="vh" type="file" accept="image/*" capture="environment" ${dis}><input id="f-ph" class="vh" type="file" accept="image/*" ${dis}>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="mute" id="donemsg"></p>
+  </div>
+  <div class="row"><button class="b pri" id="next">下一關：${esc(nx.name)}</button>${okUrl(upCfg().url)?'<button class="b" id="upone">上傳這一關</button>':''}</div>`;
+  renderThumbs();renderDistance();doneMsg();
+  $('#back').onclick=()=>show('map');
+  $('#next').onclick=()=>openStation(nx.id);
+  const uo=$('#upone');if(uo)uo.onclick=()=>upload(curStation);
+  const m=$('#manual');if(m)m.onclick=()=>{S.ck[s.id]={t:Date.now(),mode:'manual',lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null};save();renderStation();header()};
+  for(const cb of document.querySelectorAll('#v-station .checks input'))cb.onchange=()=>{const j=+cb.dataset.j;e.checks=e.checks.filter(x=>x!==j);if(cb.checked)e.checks.push(j);save();doneMsg();header()};
+  for(const ta of document.querySelectorAll('#v-station textarea'))ta.oninput=()=>{e[ta.dataset.f]=ta.value;save();doneMsg();header()};
+  for(const k of ['#f-cam','#f-ph'])$(k).onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;if(e.photos.length>=3){toast('每關最多 3 張照片');return}try{const d=await shrink(f);e.photos.push({d,t:Date.now(),lat:last?+last.lat.toFixed(6):null,lng:last?+last.lng.toFixed(6):null});if(!save()){e.photos.pop();return}renderThumbs();doneMsg();header();toast('照片已存進這一關的紀錄')}catch(err){toast('這張照片讀不到，請換一張')}};
+}
+function doneMsg(){const ol=$('#steps');if(ol){const e=entry(curStation),f=[!!S.ck[curStation],e.checks.length>=3,e.seen.trim().length>=20&&e.think.trim().length>=10,e.photos.length>0];[...ol.children].forEach((li,i)=>li.classList.toggle('ok',f[i]))}const el=$('#donemsg');if(el)el.textContent=stDone(curStation)?'這一關的紀錄已完成，加 20 分。':'完成條件：勾 3 項觀察、客觀資料至少 20 字、解讀至少 10 字。'}
+function renderThumbs(){const e=entry(curStation),box=$('#thumbs');if(!box)return;box.innerHTML='';e.photos.forEach((p,k)=>{const fg=document.createElement('figure');const im=document.createElement('img');im.src=p.d;im.alt='第 '+(k+1)+' 張照片';const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','刪除這張照片');b.onclick=()=>{e.photos.splice(k,1);save();renderThumbs();doneMsg();header()};fg.append(im,b);box.append(fg)})}
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.6))};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+
+function renderRoam(){
+  const fc=CL.filter(c=>S.cl[c.id]).length;$('#clcount').textContent=`已找到 ${fc} / ${CL.length} 個線索`;
+  $('#cllist').innerHTML=CL.map(c=>{const v=S.cl[c.id];return v?`<button class="clue" data-cl="${c.id}" style="--c:${SYSC[c.sys]}"><span class="rico">${ic('chest')}</span><span><b>${esc(c.name)}</b><br><span class="mute">${v.mode==='demo'?'示範找到':clDone(c.id)?'已記下發現':'找到了，還沒寫紀錄'}</span></span></button>`:`<div class="clue lock"><span class="rico">${ic('chest')}</span><span><b>？？？</b><br><span class="mute">還沒找到，跟著線索雷達走</span></span></div>`}).join('');
+  $('#rlist').innerHTML=RM.map(r=>{const v=S.rm[r.id]||{};return `<div class="panel rm${rmDone(r.id)?' ok':''}" data-id="${r.id}" style="--c:${SYSC[r.sys]}"><div class="rmh"><span class="rico">${ic(RMI[r.id])}</span><b>${esc(r.name)}</b>${tags([r.sys])}</div><p>${esc(r.p)}</p>${r.pop?`<div class="sc"><div><label for="${r.id}-pop">人口數</label><input id="${r.id}-pop" type="number" inputmode="numeric" data-f="pop" value="${esc(v.pop||'')}"></div><div><label for="${r.id}-hh">戶數</label><input id="${r.id}-hh" type="number" inputmode="numeric" data-f="hh" value="${esc(v.hh||'')}"></div><div><label for="${r.id}-old">65 歲以上（%）</label><input id="${r.id}-old" type="number" inputmode="decimal" data-f="old" value="${esc(v.old||'')}"></div><div><label for="${r.id}-mo">資料月份</label><input id="${r.id}-mo" type="text" data-f="month" placeholder="例如 115 年 11 月" value="${esc(v.month||'')}"></div></div>`:`<label for="${r.id}-note">紀錄</label><textarea id="${r.id}-note" data-f="note">${esc(v.note||'')}</textarea>`}<p class="state" data-st>${rmDone(r.id)?'已完成'+(v.lat?'・已記下位置':''):''}</p></div>`}).join('');
+  for(const el of document.querySelectorAll('#rlist [data-f]'))el.oninput=()=>{const id=el.closest('[data-id]').dataset.id;const v=S.rm[id]||(S.rm[id]={});v[el.dataset.f]=el.value;if(last&&!v.lat){v.lat=+last.lat.toFixed(6);v.lng=+last.lng.toFixed(6)}v.t=Date.now();save();const pn=el.closest('[data-id]');pn.classList.toggle('ok',rmDone(id));pn.querySelector('[data-st]').textContent=rmDone(id)?'已完成'+(v.lat?'・已記下位置':''):'';header()};
+}
+
+function renderReport(){
+  paintReport();let kb=0;try{kb=(localStorage.getItem(KEY)||'').length/1048576}catch(e){}$('#rstats').innerHTML=statsHTML()+`<div class="stat"><b>${points()}</b><span>總分</span></div><div class="stat"><b>${kb.toFixed(1)} MB</b><span>紀錄大小（上限約 5 MB）</span></div>`;
+  const cov=SYS.map(x=>{const ok=ST.some(s=>s.sys.includes(x)&&stDone(s.id))||RM.some(r=>r.sys===x&&rmDone(r.id));return `<div class="${ok?'ok':''}">${ok?'已評估':'待補'}・${x}</div>`});
+  $('#cov').innerHTML=cov.join('');paintBadges('#rbadges','#rbcount');
+  $('#dx').innerHTML=S.dx.map((d,i)=>`<div class="dx" data-i="${i}"><label for="dx${i}p">問題 ${i+1}：社區健康問題</label><input id="dx${i}p" type="text" data-f="p" placeholder="例如：長者步行就醫的路線缺乏連續人行道" value="${esc(d.p||'')}"><label for="dx${i}r">相關因素</label><input id="dx${i}r" type="text" data-f="r" value="${esc(d.r||'')}"><label for="dx${i}e">支持資料（哪幾關、看到什麼）</label><textarea id="dx${i}e" data-f="e" style="min-height:60px">${esc(d.e||'')}</textarea><div class="sc">${CRIT.map(c=>`<div><label for="dx${i}${c[0]}">${c[1]}</label><select id="dx${i}${c[0]}" data-f="${c[0]}"><option value="">選擇</option>${[1,2,3].map(n=>`<option ${String(d[c[0]])===String(n)?'selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div></div>`).join('');
+  for(const el of document.querySelectorAll('#dx [data-f]')){const h=()=>{const i=+el.closest('[data-i]').dataset.i;S.dx[i][el.dataset.f]=el.value;save();renderRank();header()};el.oninput=h;el.onchange=h}
+  renderRank();$('#preview').textContent=reportText();renderUp();
+}
+function ranked(){return S.dx.map((d,i)=>({d,i,s:CRIT.reduce((a,c)=>a+(+d[c[0]]||0),0)})).filter(x=>x.d.p&&x.d.p.trim()).sort((a,b)=>b.s-a.s)}
+function renderRank(){const r=ranked();$('#rank').innerHTML=r.length?'<h3>優先順序</h3><table><thead><tr><th>順位</th><th>問題</th><th>總分</th></tr></thead><tbody>'+r.map((x,k)=>`<tr><td class="rank">${k+1}</td><td>${esc(x.d.p)}</td><td>${x.s} / 12</td></tr>`).join('')+'</tbody></table>':'';const pv=$('#preview');if(pv)pv.textContent=reportText()}
+function reportText(){
+  const L=[];const sc=sidesCovered();const dur=S.track.length>1?S.track[S.track.length-1].t-S.track[0].t:0;
+  L.push('大福里社區評估走訪報告');L.push(`組別：${S.group}　組員：${S.members}`);
+  L.push(`走訪日期：${S.startedAt?new Date(S.startedAt).toLocaleString('zh-TW'):'未記錄'}`);
+  L.push(`路徑：${(trackLen()/1000).toFixed(2)} 公里，${fmtTime(dur)}，${S.track.length} 個定位點${S.sim?'（示範資料）':''}`);
+  L.push(`抵達關卡：${ST.filter(s=>S.ck[s.id]).length} / 8；走過的里界：${SIDES.filter((x,i)=>sc[i]).join('、')||'無'}`);
+  L.push(`得分：${points()}`);
+  const pop=S.rm.r8;if(pop&&pop.pop)L.push(`人口資料：人口 ${pop.pop}、戶數 ${pop.hh||'未填'}、65 歲以上 ${pop.old||'未填'}%（${pop.month||'月份未填'}）`);
+  L.push('');L.push('一、關卡紀錄');
+  for(const s of ST){const e=S.en[s.id];const c=S.ck[s.id];L.push(`【第 ${s.n} 關】${s.name}（${s.sys.join('、')}）${c?'　打卡：'+(c.mode==='gps'?'定位':c.mode==='manual'?'手動':'示範')+' '+new Date(c.t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}):'　未打卡'}`);if(!e){L.push('　尚未紀錄');continue}if(e.checks.length)L.push('　觀察項目：'+e.checks.map(j=>s.checks[j]).join('；'));if(e.seen)L.push('　客觀資料：'+e.seen);if(e.think)L.push('　解讀：'+e.think);if(e.good)L.push('　優勢：'+e.good);if(e.need)L.push('　問題或需求：'+e.need);if(e.photos.length)L.push(`　照片：${e.photos.length} 張`)}
+  L.push('');L.push('二、隨走任務');
+  for(const r of RM){const v=S.rm[r.id];if(!v||r.pop)continue;if(v.note)L.push(`【${r.name}】（${r.sys}）${v.note}${v.lat?`（位置 ${v.lat}, ${v.lng}）`:''}`)}
+  const fc=CL.filter(c=>S.cl[c.id]&&S.cl[c.id].mode!=='demo');L.push('');L.push(`沿路線索：找到 ${fc.length} / ${CL.length}`);
+  for(const c of fc){const v=S.cl[c.id];L.push(`【${c.name}】（${c.sys}）${(v.note||'').trim()||'未寫紀錄'}${v.photo?'（有照片）':''}`)}
+  L.push('');L.push('三、次系統涵蓋');
+  L.push(SYS.map(x=>x+'：'+(covered(x)?'已評估':'待補')).join('；'));
+  L.push('');L.push('四、社區健康問題優先順序（嚴重性、影響人數、可改變性、社區關心度，各 1 到 3 分）');
+  ranked().forEach((x,k)=>{L.push(`${k+1}. ${x.d.p}（${x.s} 分）`);if(x.d.r)L.push('　相關因素：'+x.d.r);if(x.d.e)L.push('　支持資料：'+x.d.e)});
+  return L.join('\n');
+}
+function gpx(){const p=S.track.map(q=>`<trkpt lat="${q.lat}" lon="${q.lng}"><time>${new Date(q.t).toISOString()}</time></trkpt>`).join('');const w=ST.map(s=>`<wpt lat="${s.lat}" lon="${s.lng}"><name>${esc(s.n+' '+s.name)}</name></wpt>`).join('');return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="dafu-walk" xmlns="http://www.topografix.com/GPX/1/1">${w}<trk><name>${esc(S.group||'大福里走訪')}</name><trkseg>${p}</trkseg></trk></gpx>`}
+function fname(ext){return `大福里走訪_${(S.group||'組別').replace(/[\\/:*?"<>|\s]+/g,'_')}.${ext}`}
+let DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+function download(name,text,type){if(DL&&/\.json$/.test(name)){DL.save({filename:name,data:text}).then(()=>toast('已下載'),err=>toast(err&&err.code==='declined'?'已取消下載':'這裡不能下載，請改用複製'));return}try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('已開始下載，若沒有反應請改用複製')}catch(e){toast('這裡不能下載，請改用複製')}}
+function copy(text,ok){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(ok),()=>fallback(text))}else fallback(text)}
+function fallback(text){const pv=$('#preview');pv.textContent=text;const r=document.createRange();r.selectNodeContents(pv);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已選取下方文字，請長按複製')}
+function lite(){const o=JSON.parse(JSON.stringify(S));for(const k in o.en)o.en[k].photos=o.en[k].photos.map(p=>({t:p.t,lat:p.lat,lng:p.lng}));for(const k in o.cl)if(o.cl[k].photo)o.cl[k].photo={t:o.cl[k].photo.t,lat:o.cl[k].photo.lat,lng:o.cl[k].photo.lng};delete o.up;delete o.upTo;return o}
+
+$('#go').onclick=()=>{const g=$('#g').value.trim();if(!g){toast('請先填組別名稱');$('#g').focus();return}S.group=g;S.members=$('#m').value.trim();save();show('map');if(!S.guided)openGuide(0)};
+for(const b of document.querySelectorAll('#nav button'))b.onclick=()=>show(b.dataset.v);
+$('#rec').onclick=startGPS;
+$('#pause').onclick=()=>{stopGPS();gpsMsg('已暫停記錄。按「繼續記錄路徑」接著走。');renderMap()};
+$('#demo').onclick=()=>{S.sim&&!demoTimer?clearDemo():(demoTimer?(stopDemo(),renderMap()):startDemo())};
+function pinOpen(ev){const k=ev.target.closest('[data-cl]');if(k){openClue(k.dataset.cl);return}const g=ev.target.closest('[data-id]');if(g)openStation(g.dataset.id)}
+$('#map').addEventListener('click',pinOpen);
+$('#map').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pinOpen(ev)}});
+$('#slist').addEventListener('click',pinOpen);
+$('#cllist').addEventListener('click',pinOpen);
+$('#howto').onclick=()=>openGuide(0);
+$('#upall').onclick=()=>{if(!$('#upset').hidden){const u=$('#upurl').value.trim(),c=$('#upcode').value.trim();if(!okUrl(u)){upMsg('上傳網址不對。請貼上老師給的完整網址，開頭是 https://script.google.com/macros/s/，結尾是 /exec。',true);return}if(!c){upMsg('請填班級代碼。',true);return}setUp({url:u,code:c});$('#upset').dataset.edit='0';renderUp()}upload()};
+$('#mklink').onclick=()=>{const u=$('#lkurl').value.trim(),c=$('#lkcode').value.trim();const o=$('#lkout');
+  if(gpsBlocked||!/^https:$/.test(location.protocol)){o.textContent='請在你放好的 https 網址打開這一頁再產生連結。claude.ai 預覽裡產生的連結學生打不開。';return}
+  if(!okUrl(u)){o.textContent='接收程式網址不對。要以 https://script.google.com/macros/s/ 開頭、/exec 結尾。';return}
+  if(!c){o.textContent='請填班級代碼。';return}
+  const link=location.origin+location.pathname+'#up='+encodeURIComponent(u)+'&code='+encodeURIComponent(c);o.textContent=link;$('#cplink').hidden=false;$('#cplink').onclick=()=>copy(link,'已複製學生連結')};
+$('#upedit').onclick=()=>{$('#upset').dataset.edit='1';renderUp();$('#upurl').focus()};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('#guide').hidden)closeGuide();else if(!$('#clue').hidden)closeClue()}});
+$('#cpRep').onclick=()=>copy(reportText(),'已複製報告文字');
+$('#cpJson').onclick=()=>copy(JSON.stringify(lite(),null,1),'已複製紀錄 JSON');
+$('#dlGpx').onclick=()=>{if(S.track.length<2){toast('還沒有路徑可以下載');return}download(fname('gpx'),gpx(),'application/gpx+xml')};
+$('#dlJson').onclick=()=>download(fname('json'),JSON.stringify(S),'application/json');
+let armed=false;$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='再按一次，確定清除';setTimeout(()=>{armed=false;$('#reset').textContent='清除紀錄'},5000);return}stopGPS();stopDemo();S=blank();save();last=null;armed=false;$('#reset').textContent='清除紀錄';$('#g').value='';$('#m').value='';show('start')};
+
+$('#eight').innerHTML=ST.map(s=>`<div style="--c:${scol(s)}"><span>${ic(STI[s.id])}</span>${s.n}. ${esc(s.name.replace(/（.*）/,''))}</div>`).join('');
+readHash();
+$('#imasc').innerHTML=mascot();
+probeTiles();
+try{if(window.self!==window.top)gpsBlocked=true}catch(e){gpsBlocked=true}
+if(S.group){$('#g').value=S.group;$('#m').value=S.members;if(S.sim&&S.track.length)gpsMsg('目前顯示的是示範路線。按「開始記錄路徑」會清除示範，改用真實定位。');else if(S.track.length)gpsMsg('上次的路徑已保留。按「繼續記錄路徑」接著走。');S.rec=false;show('map')}else show('start');
+}
+</script>
+</body>
+</html>
