@@ -549,7 +549,7 @@ const MEL=[[76,1],[79,1],[81,1],[79,1],[76,1],[74,1],[72,1],[74,1],[76,1],[76,1]
 [76,1],[79,1],[81,1],[84,1],[81,1],[79,1],[76,1],[79,1],[74,1],[76,1],[74,1],[71,1],[72,4]];
 const BAS=[48,43,41,48,45,43,41,43],CHD=[[60,64,67],[59,62,67],[57,60,65],[60,64,67],[57,60,64],[59,62,67],[57,60,65],[59,62,67]];
 const MSTEPS=[];{let i=0;for(const [n,l] of MEL){MSTEPS[i]=[n,l];i+=l}}
-function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{SND.ctx=new C()}catch(e){return null}SND.mg=SND.ctx.createGain();SND.mg.gain.value=.11;SND.mg.connect(SND.ctx.destination);SND.fx=SND.ctx.createGain();SND.fx.gain.value=.22;SND.fx.connect(SND.ctx.destination)}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}
+function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{SND.ctx=new C()}catch(e){return null}SND.mg=SND.ctx.createGain();SND.mg.gain.value=.2;SND.mg.connect(SND.ctx.destination);SND.fx=SND.ctx.createGain();SND.fx.gain.value=.32;SND.fx.connect(SND.ctx.destination)}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}
 function tone(f,t,d,type,v,dest,slide){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.03)}
 function tick(t,v){const c=SND.ctx,n=Math.floor(c.sampleRate*.05),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const src=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='highpass';f.frequency.value=6000;g.gain.value=v;src.buffer=b;src.connect(f);f.connect(g);g.connect(SND.mg);src.start(t)}
 const STEP=.26;
@@ -559,8 +559,13 @@ function sched(){const c=SND.ctx;if(!c||!SND.playing)return;while(SND.next<c.cur
   if(i%8===2||i%8===6){for(const n of CHD[bar])tone(MF(n),t,STEP*.7,'triangle',.18,SND.mg)}
   tick(t,i%2?.12:.25);
   SND.step++;SND.next+=STEP}}
-function musicOn(){if(!SND.on||SND.playing)return;const c=actx();if(!c)return;SND.playing=true;SND.next=c.currentTime+.1;SND.timer=setInterval(sched,90);sched()}
-function musicOff(){SND.playing=false;clearInterval(SND.timer);SND.timer=null}
+function keepAlive(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{if(!SND.el){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+    w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+    SND.el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));SND.el.loop=true;SND.el.setAttribute('playsinline','')}}catch(e){SND.el=null;return}
+  if(SND.el.paused){try{const pr=SND.el.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+function musicOn(){if(!SND.on)return;const c=actx();if(!c)return;keepAlive();if(SND.playing)return;SND.playing=true;SND.next=c.currentTime+.1;SND.timer=setInterval(sched,90);sched()}
+function musicOff(){SND.playing=false;clearInterval(SND.timer);SND.timer=null;if(SND.el)SND.el.pause()}
 const FX={arrive:[[72,0],[76,.09],[79,.18],[84,.27]],win:[[79,0],[84,.1],[88,.2],[91,.32]],level:[[72,0],[72,.12],[72,.24],[77,.36],[81,.52],[84,.68]],clue:[[88,0],[91,.07],[96,.14],[100,.21]],up:[[76,0],[83,.12]],oops:[[67,0],[63,.18]],shot:[[96,0]]};
 function sfx(k){if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.02;
   if(k==='woof'){tone(560,t,.12,'square',.5,SND.fx,300);tone(520,t+.17,.14,'square',.5,SND.fx,280);return}
@@ -782,8 +787,8 @@ function onFix(p){
 }
 function arrive(lat,lng,t,mode){for(const s of ST){if(S.ck[s.id])continue;if(dist(s,{lat,lng})<=45){S.ck[s.id]={t,mode,lat:+lat.toFixed(6),lng:+lng.toFixed(6)};save();if(mode==='demo')toast(`示範抵達第 ${s.n} 關：${s.name}`);if(cur==='map')renderMap();if(cur==='station'&&curStation===s.id)renderStation();header()}}}
 async function askWake(){try{if('wakeLock' in navigator)wake=await navigator.wakeLock.request('screen')}catch(e){wake=null}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watchId!==null)askWake();if(document.visibilityState==='hidden'){musicOff();if(SND.ctx)SND.ctx.suspend().catch(()=>{})}else if(S.group&&cur!=='start')musicOn()});
-document.addEventListener('pointerdown',()=>{if(S.group&&cur!=='start')musicOn()},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watchId!==null)askWake();if(document.visibilityState==='hidden'){musicOff();if(SND.ctx)SND.ctx.suspend().catch(()=>{})}else if(SND.ctx)musicOn()});
+for(const ev of ['pointerup','touchend','click','keydown'])document.addEventListener(ev,()=>musicOn(),{capture:true});
 
 function startDemo(){
   stopGPS();S.track=[];S.sim=true;dropDemo();
